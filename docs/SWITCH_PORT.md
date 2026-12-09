@@ -123,7 +123,9 @@ The first native rendering foundation has been added:
 - [x] README, graphics, development-log and Android UI parity documentation
 - [x] Initial GLSL UI shader sources and architecture-specific UAM/UAM2 compile script
 - [x] Runtime DKSH loading, header validation and stage validation from RomFS
-- [ ] Shader binding, draw pipeline and 2D UI renderer
+- [x] Native Deko3D/Drako3D solid-color quad batch renderer with alpha blending
+- [x] Per-swapchain-slot vertex buffers to avoid CPU/GPU frame overlap
+- [ ] Textured-image pipeline, font atlas and text rendering
 - [x] Native responsive layout model for Android tablet breakpoints and landscape player geometry
 - [ ] Native Android tablet screen renderer and screen-by-screen UI port
 - [ ] Native InnerTube/session/network implementation
@@ -131,7 +133,7 @@ The first native rendering foundation has been added:
 - [ ] Persistent database and cache
 - [ ] Full feature parity and real-hardware validation
 
-The checked items above are implementation work in the repository. The shader sources, compile script, per-target RomFS packaging and runtime DKSH loader exist. The generated DKSH files have not been built here, so the loader has not been exercised with compiler output or on hardware. The frame loop still clears/presents without binding these shaders or drawing UI. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
+The checked items above are implementation work in the repository. The shader sources, compile script, per-target RomFS packaging and runtime DKSH loader exist. The generated DKSH files have not been built here, so the loader has not been exercised with compiler output or on hardware. The frame loop can bind the vertex + solid-fragment shader pair and draw queued solid-color rectangles in logical dp coordinates. The current main loop does not yet enqueue Metrolist screen components, so the visible frame remains the background clear. Textures, artwork, fonts, text and actual page composition are still pending. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
 
 ## Feature-parity requirements
 
