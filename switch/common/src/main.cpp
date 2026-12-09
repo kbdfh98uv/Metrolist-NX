@@ -9,9 +9,7 @@
 
 namespace {
 
-using metrolist::UiColor;
 using metrolist::UiComponents;
-using metrolist::UiRect;
 using metrolist::UiTextureRegion;
 
 constexpr std::uint32_t CoverSize = 256;
@@ -46,8 +44,6 @@ void drawHomeScreen(
     UiComponents& ui,
     const UiTextureRegion& cover
 ) noexcept {
-    using metrolist::UiColor;
-
     auto& renderer = gpu.uiRenderer();
 
     // Main canvas and navigation rail.
