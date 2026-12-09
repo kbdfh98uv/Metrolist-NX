@@ -141,16 +141,12 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Keep a visible CPU-side diagnostic screen if native GPU startup fails.
-    // Previously this path returned immediately, which looked like a silent crash
-    // on console because stderr is not normally visible in Homebrew Menu.
-    consoleInit(nullptr);
-    consoleClear();
-    std::printf("Metrolist NX\\n");
-    std::printf("Starting native graphics...\\n");
-
     metrolist::GpuRuntime gpu;
     if (!gpu.initialize()) {
+        // Initialize the CPU console only after Deko3D has shut down. This avoids
+        // sharing the default NWindow framebuffer with the native GPU runtime.
+        // The previous path returned immediately and hid all stderr diagnostics.
+        consoleInit(nullptr);
         consoleClear();
         std::printf("METROLIST NX - GRAPHICS INIT FAILED\\n\\n");
         std::printf("Deko3D could not initialize.\\n");
@@ -162,7 +158,12 @@ int main(int argc, char* argv[]) {
             if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
         }
         romfsExit();
+        while (appletMainLoop()) {
+            padUpdate(&pad);
+            if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
+        }
         consoleExit(nullptr);
+        romfsExit();
         return 1;
     }
     consoleExit(nullptr);
