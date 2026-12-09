@@ -1,0 +1,24 @@
+name: Switch native checks
+
+on:
+  push:
+    branches:
+      - switch-native-port
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  native-layout-tests:
+    name: Native layout tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run Android tablet layout tests
+        run: make -C switch test-ui
+
+      - name: Validate offline shader script syntax
+        run: sh -n switch/scripts/compile_shaders.sh
