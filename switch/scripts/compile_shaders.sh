@@ -64,6 +64,8 @@ for SOURCE in "$REPO_ROOT"/switch/shaders/*; do
 
     if command -v sha256sum >/dev/null 2>&1; then
         HASH=$(sha256sum "$OUTPUT" | awk '{print $1}')
+    elif command -v shasum >/dev/null 2>&1; then
+        HASH=$(shasum -a 256 "$OUTPUT" | awk '{print $1}')
     else
         HASH="unavailable"
     fi
