@@ -8,7 +8,7 @@
 - Confirmed the supplied `drako3d-master.zip` public header/API and selected Drako3D for Switch 2.
 - Kept one compile-time-selected `Dk*` code path. No OpenGL, OpenGL ES, Vulkan, Mesa or GL-backed SDL renderer is used.
 - Confirmed from the SDK sources that both APIs expose matching swapchain, render-target, image-layout, command-buffer and present function names.
-- Confirmed from the supplied Drako3D README that the library is work in progress, its shader compiler is not included/ready yet, and the current Switch 2 shader workflow requires offline tool support / manually assembled S2 shaders.
+- Confirmed from the supplied Drako3D README that the library is work in progress and does not bundle a shader compiler. Confirmed the separate UAM2 host compiler can emit Drako3D-compatible DKSH / SM 8.6 shader binaries.
 
 ### Code committed
 
@@ -18,6 +18,8 @@
 - `switch/common/include/metrolist/gpu_api.hpp`: compile-time API header selection.
 - `switch/common/include/metrolist/GpuRuntime.hpp` and `switch/common/src/GpuRuntime.cpp`: shared GPU/device/queue/swapchain/frame presentation runtime.
 - `switch/common/src/main.cpp`: native Horizon input and presentation loop.
+- `switch/shaders/`: shared GLSL vertex, textured-fragment and solid-fragment shader sources.
+- `switch/scripts/compile_shaders.sh`: architecture-specific UAM / UAM2 shader compilation and checksum manifest.
 - `switch/README.md`: setup/build instructions and explicit limitations.
 - `docs/SWITCH_PORT.md`: product requirements and overall architecture.
 - `docs/SWITCH_GRAPHICS.md`: graphics API and shader workflow decision.
@@ -43,6 +45,13 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - Ran host C++ syntax checks for the shared API calls against each supplied graphics header: Deko3D passed; Drako3D passed.
 - This API-header test is not a devkitPro cross-build. It does not validate the complete source against the platform toolchain.
 - No `.nro` was produced and no real console was available for a runtime test.
+
+### Offline shader pipeline
+
+- Switch 1 uses UAM for Deko3D / Maxwell shader binaries.
+- Switch 2 uses the separate UAM2 host compiler for Drako3D / Ampere shader binaries.
+- The repository includes GLSL source and `compile_shaders.sh`, which writes architecture-specific DKSH outputs and a SHA-256 manifest.
+- The script has not been run because UAM and UAM2 are not installed here. Runtime DKSH loading and pipeline creation are not implemented yet.
 
 ### Remaining implementation
 
