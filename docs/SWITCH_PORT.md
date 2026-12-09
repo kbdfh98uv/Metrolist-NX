@@ -2,109 +2,153 @@
 
 ## Product requirement
 
-Metrolist NX is a native Nintendo Switch 1 and Switch 2 edition of Metrolist. The target is feature and visual parity with the Android tablet layout in landscape orientation, not a reduced music-player demo.
+Metrolist NX is a native Nintendo Switch 1 and Switch 2 edition of Metrolist. The release target is feature and visual parity with the Android tablet layout in landscape orientation—not a reduced player, a mock interface, or a collection of placeholder screens.
 
-The port must preserve the Android app's page structure, typography, spacing, colors, artwork treatment, navigation, player states, settings, and interaction flows. The layout must scale cleanly between handheld and TV output. Touchscreen interaction and Joy-Con/controller navigation are both first-class inputs.
+The Switch UI must preserve the Android tablet application's information architecture, page hierarchy, visual language, typography, spacing, colors, artwork presentation, navigation, player states, settings and real user flows. It must scale between handheld and TV output. Touch input and Joy-Con/controller navigation are both first-class.
 
-A milestone is not considered complete when a screen merely renders. It is complete when its real data, state, loading/error/empty states, persistence, input handling, and navigation work.
+A feature is complete only when it has real data, persistent state where appropriate, loading/empty/error states, controller/touch interaction, and tested end-to-end behavior.
+
+## Graphics decision — no OpenGL
+
+- **Nintendo Switch 1:** Deko3D, targeting the Tegra X1 / GM20B Maxwell GPU.
+- **Nintendo Switch 2:** Drako3D, targeting the Tegra T239 / GA10F Ampere GPU.
+- **Not used:** OpenGL, OpenGL ES, Vulkan, Mesa, or an SDL renderer that routes through OpenGL.
+
+Deko3D and Drako3D expose the same public graphics API naming convention (`Dk*` types and `dk*` functions). The Switch application can therefore share the GPU resource model, command recording abstractions and much of its renderer, while each target includes and links its own implementation.
+
+Drako3D is still a work in progress. Its current documentation states that S2 shaders need to be hand-assembled because the shader compiler is not yet available. Shader assets must therefore be produced offline and versioned with the application. Do not assume that the Drako3D backend is feature-complete merely because its public API resembles Deko3D.
 
 ## Repository audit
 
-The current application is a Kotlin Multiplatform project. The root Gradle settings include `:shared`, `:listenTogetherProto`, `:opusDecoder`, `:androidApp`, and `:desktopApp`.
+The Android/iOS/desktop codebase is a Kotlin Multiplatform project. Root Gradle settings include `:shared`, `:listenTogetherProto`, `:opusDecoder`, `:androidApp`, and `:desktopApp`.
 
-The `:shared` module contains the shared Compose UI and application logic, but its declared targets are Android, desktop JVM, iOS ARM64, and iOS Simulator ARM64. There is no Horizon OS / Nintendo Switch target.
+The `:shared` module contains much of the common Compose UI and application logic, but its declared compilation targets are Android, desktop JVM, iOS ARM64 and iOS Simulator ARM64. There is no Horizon OS target. The Kotlin/Compose source is the product and behavior reference; it is not currently a ready-to-link Switch executable.
 
-Platform-specific pieces that cannot be linked into a Switch NRO as-is include:
-
-- Android playback through AndroidX Media3 and Android framework services.
-- Desktop playback through JVM/JavaCPP FFmpeg, plus desktop JVM and AWT/JNA integrations.
-- Android-only `:opusDecoder`, whose native build uses the Android NDK and Android ABIs.
-- Platform storage, database, image-loading, browser, and lifecycle adapters.
-
-The existing common Kotlin code is valuable as the behavioral and visual reference, but it is not a ready-to-link Switch application.
+Platform implementations that cannot be used directly in a native Horizon executable include AndroidX Media3, Android services, desktop JVM/JavaCPP FFmpeg, AWT/JNA integrations, Android-specific storage and OS integrations. These need native adapters or native replacements.
 
 ## Supplied SDK packages
 
-### Switch 1
+### Switch 1: libnx + Deko3D
 
-- `libnx-master` provides the Switch userland API and build rules.
-- The inspected headers expose the required classes of system services: applet lifecycle, HID, networking/socket, SSL, filesystem, and audio renderer.
-- `deko3d-master` is specifically a low-level graphics API for the Switch's NVIDIA Tegra X1 GPU. It is a Switch 1 option, not a shared Switch 1/2 renderer.
+The supplied `libnx-master.zip` and `deko3d-master.zip` provide the Switch 1 platform and graphics API sources. Deko3D is also distributed as part of the devkitPro `switch-dev` package group.
 
-### Switch 2
+The application links `-ldeko3d` and `-lnx`, and includes `<deko3d.h>`.
 
-- `ounce-devkit-main` provides the Switch 2 devkit integration around `libounce`, a libnx-compatible library, and OunceVK (Vulkan, EGL, OpenGL, and OpenGL ES).
-- Its build instructions use `libounce/switch2_rules` for Makefiles or `switch2vars.sh` for CMake/Meson/autotools.
-- The devkit documentation says devkitPro portlibs that depend only on the C library and libnx, including SDL 2, can be used unchanged.
+### Switch 2: libounce + Drako3D
 
-These packages are SDK source/configuration inputs. They are not a prebuilt Android runtime and do not make Kotlin/Compose, Media3, or JVM libraries executable on Horizon OS.
+The supplied `ounce-devkit-main.zip` provides the Switch 2 devkit integration. Its README describes libounce as a libnx-compatible library, installed beneath `$(DEVKITPRO)/libounce`, and documents `$(DEVKITPRO)/libounce/switch2_rules` for Makefile-based applications.
 
-## Implementation architecture
+The supplied `drako3d-master.zip` targets the Switch 2 GA10F/Ampere GPU by default. Its Makefile uses libounce for the Ampere build and generates `libdrako3d.a` / `libdrako3dd.a`; the project links `-ldrako3d` and `-lnx`, and includes `<drako3d.h>`.
 
-Keep the Android/iOS/desktop applications intact. Add a separate native application tree for Switch and share the native product implementation between both console builds.
+Drako3D's own Makefile also has a Maxwell option, but Metrolist NX deliberately uses the upstream Deko3D package for Switch 1 and Drako3D for Switch 2.
 
-### Build outputs
+### Shader toolchain
 
-- Switch 1: `Metrolist-NX-Switch1.nro`, built against devkitPro + libnx.
-- Switch 2: `Metrolist-NX-Switch2.nro`, built against devkitPro + libounce + OunceVK.
+Deko3D uses offline shader/resource tools. Drako3D currently documents `drakodef` and `drakomme` (from drakotools) as build prerequisites and says Switch 2 shader code must currently be hand-assembled. The application must not compile shaders at runtime. All shader binaries, compiler/tool versions and source files used to generate them must be tracked reproducibly.
 
-The two targets should compile the same application, domain, networking, storage, and UI source wherever possible. Platform-specific behavior belongs behind narrow interfaces rather than being forked throughout the application.
+## Native architecture
 
-### Native layers
+The native port is separated from the existing Android/iOS/desktop builds. Do not disturb those applications or make them depend on Horizon SDK headers.
 
-1. **Application/domain layer** — navigation state, settings, library, playlists, history, queue, content filters, lyrics, and app-level models.
-2. **YouTube Music protocol layer** — native implementation of the required InnerTube request, authentication/session, response parsing, player configuration, signature/cipher, and segmented-stream behavior. InnerTubeX is the reference for existing behavior; it is a Kotlin library for Android/JVM/iOS and cannot simply be linked into a Horizon NRO.
-3. **Networking layer** — HTTPS, cookies/session storage, headers, redirects, bounded downloads, cancellation, and WebSocket support where required.
-4. **Playback layer** — stream selection, buffered reads, supported codecs, seeking, pause/resume, queue transitions, volume, and audio output. The Android Media3 and desktop FFmpeg integrations are replaced with a native decoder/output pipeline.
-5. **Persistence layer** — SQLite-backed library, settings, cache metadata, migration/import/export, and safe writes to Switch storage.
-6. **UI layer** — a native renderer that reproduces the Android tablet UI. It must expose the same screen states and design tokens rather than inventing a different Switch-style interface.
-7. **Platform adapters** — input/touch, audio output, filesystem, network initialization, lifecycle/suspend-resume, and graphics device setup.
+### Shared application layer
 
-### Graphics and input strategy
+- Navigation state and page models
+- Track, artist, album, playlist and library models
+- Search/browse request models and response mapping
+- Playback queue, history, favorites and settings state
+- Lyrics, translations and content-filter state
+- Theme tokens and screen layout specifications based on Android tablet UI
 
-Use SDL 2 as the cross-target window, event, controller, and touch foundation. Put drawing behind a renderer interface so that the application and widget code remain common.
+### Native service layer
 
-- Switch 1 can use a standard GL path where supported; deko3d remains an optional Switch 1-specific backend if profiling proves it necessary.
-- Switch 2 can use OunceVK's EGL/OpenGL ES path or Vulkan backend.
-- Do not bind the whole application to deko3d: it is Tegra X1-specific and would create a second UI renderer for Switch 2.
+- YouTube Music / InnerTube request, response and session implementation
+- Authentication/session persistence and cookies
+- HTTPS transport, redirects, cancellation, bounded downloads and WebSocket support
+- Stream selection and native audio decode/output
+- SQLite persistence, cache metadata and backup/restore
+- Image decoding, artwork caching and offline resource handling
 
-The UI should use one logical landscape coordinate system and scale it to the active display. Keep the original tablet navigation and page proportions; controller focus states must be added without changing the touch layout.
+InnerTubeX is the behavior and protocol reference, but it is a Kotlin library; it cannot simply be linked into the Horizon NRO. Its required behavior must be ported or exposed through a compatible native implementation.
 
-## Feature-parity checklist
+### Native UI and rendering layer
 
-Every feature below needs a real implementation or an explicit documented platform limitation before release.
+- The UI is implemented natively for Horizon, following the Android tablet interface.
+- A single logical landscape layout system is used across both consoles.
+- A shared renderer layer owns GPU resources, buffers, textures, shaders, draw batches, clipping and presentation.
+- Switch 1 compiles that renderer against Deko3D.
+- Switch 2 compiles the same renderer abstraction against Drako3D.
+- Shader compilation and conversion happen on the development host, not at runtime.
+- Controller focus, navigation and back behavior are added without changing the tablet touch layout.
 
-- [ ] YouTube Music browse, search, artist/album/playlist pages, and track details
-- [ ] Account sign-in, session persistence, sign-out, and unauthenticated playback
-- [ ] Streaming audio, seek, queue, repeat/shuffle, next/previous, and volume
-- [ ] Library, favorites/likes, playlists, history, and local persistence
-- [ ] Full tablet-landscape navigation and all primary screens
-- [ ] Expanded player, mini-player-equivalent in-app state, artwork, and player styles
-- [ ] Lyrics, translation, and romanization
-- [ ] Settings, themes, fonts, icons, and language selection
+No graphics backend may silently fall back to OpenGL, OpenGL ES, Vulkan, Mesa or another GL-backed renderer.
+
+### Platform adapters
+
+- Input and touch
+- Display dimensions, handheld/TV mode and orientation
+- GPU device/queue lifecycle and swapchain/presentation
+- Audio output and decoder integration
+- HTTPS/network initialization and session storage
+- Filesystem, cache and database directories
+- Applet lifecycle, suspend/resume and exit
+
+## Build layout
+
+```text
+switch/
+  common/
+    include/metrolist/
+    src/
+  switch1/
+    Makefile
+  switch2/
+    Makefile
+  scripts/
+  README.md
+```
+
+The two application Makefiles compile the shared native sources with a different GPU header, linker library and platform rules. See [switch/README.md](../switch/README.md).
+
+## Current implementation status
+
+The first native foundation has been added:
+
+- [x] Separate Switch 1 and Switch 2 build entry points
+- [x] Compile-time selection of `deko3d.h` versus `drako3d.h`
+- [x] Native GPU device creation and graphics-queue lifecycle
+- [x] GPU debug callback and deterministic teardown
+- [x] README and graphics architecture documentation updated
+- [ ] Actual GPU swapchain and presentation path
+- [ ] Offline shader pipeline and 2D UI renderer
+- [ ] Android tablet layout port, screen by screen
+- [ ] Native InnerTube/session/network implementation
+- [ ] Native audio decoding and playback
+- [ ] Persistent database and cache
+- [ ] Full feature parity and real-hardware validation
+
+The checked items above are implementation work in the repository. The unchecked items are not implemented yet. This branch has not been built with devkitPro or run on either console in this environment.
+
+## Feature-parity requirements
+
+- [ ] YouTube Music browse, search, artist/album/playlist pages and track details
+- [ ] Account sign-in, session persistence, sign-out and unauthenticated playback
+- [ ] Streaming audio, seeking, queue, repeat/shuffle, next/previous and volume
+- [ ] Library, favorites/likes, playlists, history and local persistence
+- [ ] Android tablet landscape navigation and all primary screens
+- [ ] Expanded player, artwork, miniplayer-equivalent in-app state and player styles
+- [ ] Lyrics, translation and romanization
+- [ ] Settings, themes, fonts, icons and language selection
 - [ ] AI/explicit/SFW content filters
 - [ ] Backup/restore and supported playlist imports
 - [ ] Last.fm and ListenBrainz scrobbling
-- [ ] Listen Together and its real-time synchronization
-- [ ] Video playback, if retained in the Android feature set
+- [ ] Listen Together and real-time synchronization
+- [ ] Video playback, where retained in the Android feature set
 - [ ] Music recognition and Canvas integrations
-- [ ] DLNA / other casting integrations where the target APIs and network environment permit them
-- [ ] Suspend/resume, controller navigation, touchscreen input, and error recovery
+- [ ] DLNA/casting integrations where compatible with the target environment
+- [ ] Suspend/resume, controller navigation, touchscreen input and error recovery
 
-Android operating-system integrations such as Android notifications, Android intents, Android widgets, and Android background services do not have direct Horizon OS equivalents. Their in-app user-facing behavior should be preserved where possible, and any unavoidable difference must be documented rather than silently omitted.
+Android OS integrations such as Android notifications, intents, widgets and background services have no direct Horizon equivalent. Preserve their in-app user-facing behavior where possible and document unavoidable platform differences.
 
-## Acceptance gates
+## Release acceptance criteria
 
-A release candidate is not complete until:
-
-- Both NRO targets build from the same revision in reproducible CI.
-- Each supported screen matches the Android tablet landscape reference in layout, visual hierarchy, typography, and state transitions.
-- Every checked feature has a working end-to-end implementation; no mock data or placeholder controls remain.
-- Account/session behavior, stream extraction, playback, seeking, and queue transitions have been tested on both consoles.
-- Persistence survives app exit and console suspend/resume.
-- Handheld and TV output, touch, Joy-Con navigation, focus visibility, and back/navigation behavior are tested.
-- Memory, network failure, stream failure, and suspend/resume paths are checked on real hardware.
-
-## Development rule
-
-Do not add a throwaway demo app or mark a blank NRO as a port. Build the production architecture in the repository and complete the real application flows behind it. Intermediate engineering changes may be incremental, but they must contribute directly to the final product and must not be presented as feature-complete.
+A release candidate is complete only when both NRO targets build reproducibly, all supported screens match the Android tablet reference in layout and behavior, no placeholder controls or mock data remain, playback/authentication/networking have been verified, persistence survives exit and suspend/resume, and handheld/TV/touch/controller behavior is tested on real hardware.
