@@ -59,13 +59,6 @@ private:
     void releaseCommandBuffers() noexcept;
     void releaseShaders() noexcept;
 
-    static void onGpuDebugMessage(
-        void* userData,
-        const char* context,
-        DkResult result,
-        const char* message
-    );
-
     DkDevice device_ = nullptr;
     DkQueue queue_ = nullptr;
     DkSwapchain swapchain_ = nullptr;
