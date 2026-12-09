@@ -63,6 +63,21 @@ DisplayViewport makeDisplayViewport(
     float logicalHeightDp
 ) noexcept;
 
+struct LogicalTouchPoint {
+    float xDp;
+    float yDp;
+    bool insideViewport;
+};
+
+// Converts native touchscreen pixels to the logical Android-tablet canvas.
+// Letterbox/pillarbox touches are reported as outside instead of being
+// incorrectly dispatched to a UI component.
+LogicalTouchPoint mapTouchToLogicalDp(
+    const DisplayViewport& viewport,
+    float pixelX,
+    float pixelY
+) noexcept;
+
 struct TabletPlayerTokens {
     float landscapeArtworkSizeDp;
     float landscapeHorizontalPaddingDp;
