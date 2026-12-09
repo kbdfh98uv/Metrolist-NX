@@ -84,3 +84,33 @@ The shared native source currently includes:
 - Three command buffers with per-swapchain-image command memory. The frame loop acquires an image, binds it as a render target, clears it, submits the command list and presents it.
 
 This validates the basic native frame/present path at source/API level. The current native app entry point does not yet enqueue screen components, so its visible frame remains a solid background clear. The renderer can draw queued solid rectangles, but textured-image quads, rounded clipping, glyph atlases, text, artwork, Android tablet page composition and YouTube Music access/playback remain unimplemented and require full cross-build and hardware validation.
+
+
+## 2D UI atlas and text pipeline — 2026-12-08
+
+The native rendering path now uses this shared flow:
+
+```text
+CPU RGBA8 pixels
+  ├─ built-in 8×8 ASCII glyphs
+  ├─ registered artwork regions
+  └─ opaque-white texel for solid fills
+          |
+          v
+1024×1024 pitch-linear DkImage atlas
+          |
+          +-- DkImageDescriptor set (slot 0)
+          +-- DkSamplerDescriptor set (slot 0)
+          |
+          v
+ui_image.frag + batched UiRenderer vertices
+          |
+          v
+Deko3D (Switch 1) / Drako3D (Switch 2)
+```
+
+The image atlas is allocated once as an RGBA8 image and sampled using the same descriptor/texture binding API on both targets. The UiRenderer accepts tightly packed RGBA8 images and returns atlas UV regions; callers queue image/text/solid-color quads in the shared 1280×720 logical canvas. A public-domain 8×8 bitmap font is converted into alpha glyphs in the reserved upper atlas area. Solid rectangles sample a reserved white texel so the same textured fragment shader can tint geometry.
+
+The first component layer contains cards, labels, buttons, images and track rows. The app entry point currently composes a local demo home screen to exercise these paths. It does not yet represent the original Android pages or connect buttons to user actions.
+
+Current gaps: image decoding/network/cache integration, richer font/Unicode shaping, clipping stacks, scrolling, rounded corners, widget hit-testing and controller focus traversal. These must be added before visual/interaction parity can be claimed.
