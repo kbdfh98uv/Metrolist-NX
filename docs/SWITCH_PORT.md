@@ -159,3 +159,20 @@ Android OS integrations such as Android notifications, intents, widgets and back
 ## Release acceptance criteria
 
 A release candidate is complete only when both NRO targets build reproducibly, all supported screens match the Android tablet reference in layout and behavior, no placeholder controls or mock data remain, playback/authentication/networking have been verified, persistence survives exit and suspend/resume, and handheld/TV/touch/controller behavior is tested on real hardware.
+
+
+## Native UI renderer update — 2026-12-08
+
+The shared renderer now has a first usable 2D composition layer on top of Deko3D/Drako3D:
+
+- A 1024×1024 RGBA8 pitch-linear GPU texture atlas with image/sampler descriptors.
+- A texture-region registration API for tightly packed RGBA8 pixels, with UV generation and bounded shelf allocation.
+- An opaque white atlas texel used for solid-color geometry through the textured fragment shader.
+- An embedded public-domain 8×8 bitmap font for ASCII U+0020–U+007E, rendered through the same atlas.
+- Text measurement and drawing in logical dp coordinates.
+- Reusable visual components: cards, labels, buttons, images and track rows.
+- A demo Home composition in the native app entry point to exercise text, images and component batching.
+
+This is a renderer bring-up screen, not Android UI parity. The demo artwork is generated locally and the displayed track names are sample data. The image API currently accepts decoded RGBA8 pixels; remote artwork fetching/decoding, font shaping beyond basic ASCII, per-widget clipping, scrolling, rounded corners, hit-testing, focus handling and page navigation remain outstanding. Buttons are visual components only and do not start playback. No audio, authentication or YouTube Music backend is connected.
+
+The native layout tests and the Switch 1 devkitA64 cross-build passed in GitHub Actions for this revision. The CI result is a build/package verification only; a successful build does not prove that the NRO has been executed on physical console hardware.
