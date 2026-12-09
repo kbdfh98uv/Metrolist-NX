@@ -123,7 +123,8 @@ The first native rendering foundation has been added:
 - [x] README, graphics, development-log and Android UI parity documentation
 - [x] Initial GLSL UI shader sources and architecture-specific UAM/UAM2 compile script
 - [ ] Runtime DKSH loading and 2D UI renderer
-- [ ] Android tablet layout port, screen by screen
+- [x] Native responsive layout model for Android tablet breakpoints and landscape player geometry
+- [ ] Native Android tablet screen renderer and screen-by-screen UI port
 - [ ] Native InnerTube/session/network implementation
 - [ ] Native audio decoding and playback
 - [ ] Persistent database and cache
