@@ -96,3 +96,11 @@ HANDOFF.md
 .opencode
 .mcp.json
 /*.flatpak
+
+# Nintendo Switch native builds
+switch/*/build/
+switch/**/*.nro
+switch/**/*.elf
+switch/**/*.nacp
+switch/**/*.map
+switch/**/*.d
