@@ -128,3 +128,16 @@ make -C switch test-ui
 ```
 
 These tests cover the adaptive breakpoints, navigation type, pane counts, Home shelf spacing, aspect-preserving viewport mapping, and landscape player geometry. They validate the layout math only; they do not constitute a rendered screen or a hardware test.
+
+
+## Native GPU UI draw layer added
+
+`switch/common/include/metrolist/UiRenderer.hpp` and `switch/common/src/UiRenderer.cpp` implement the first reusable native widget-drawing primitive.
+
+- Rectangles are specified in logical dp coordinates and converted through the shared aspect-preserving tablet viewport.
+- Each rectangle becomes two triangles with position, UV and per-vertex color attributes.
+- The renderer binds the Deko3D/Drako3D vertex and solid-fragment shader pair, vertex attributes/buffer state, viewport/scissor, rasterizer, multisample and color/blend state.
+- Alpha blending is enabled for translucent surfaces.
+- A CPU staging array is copied into one of three GPU vertex buffers chosen by the swapchain image slot. This avoids rewriting the same GPU memory while an earlier frame may still be in flight.
+
+The frame entry point calls `beginUiFrame()` before each presentation. Native page code can enqueue rectangles with `drawSolidRectDp(...)`. No Home/Search/Library/player page currently feeds this renderer, so the visible application is still only the background clear. Textures, cover art, font rasterization, text shaping, rounded geometry, clipping, scroll behavior and actual screen composition remain outstanding.
