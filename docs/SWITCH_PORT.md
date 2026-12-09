@@ -111,14 +111,16 @@ The two application Makefiles compile the shared native sources with a different
 
 ## Current implementation status
 
-The first native foundation has been added:
+The first native rendering foundation has been added:
 
 - [x] Separate Switch 1 and Switch 2 build entry points
 - [x] Compile-time selection of `deko3d.h` versus `drako3d.h`
 - [x] Native GPU device creation and graphics-queue lifecycle
+- [x] Three-image RGBA8 NWindow swapchain and image memory
+- [x] Per-image command buffers and command memory
+- [x] Acquire, bind render target, clear, submit and present frame loop
 - [x] GPU debug callback and deterministic teardown
-- [x] README and graphics architecture documentation updated
-- [ ] Actual GPU swapchain and presentation path
+- [x] README, graphics, development-log and Android UI parity documentation
 - [ ] Offline shader pipeline and 2D UI renderer
 - [ ] Android tablet layout port, screen by screen
 - [ ] Native InnerTube/session/network implementation
@@ -126,7 +128,7 @@ The first native foundation has been added:
 - [ ] Persistent database and cache
 - [ ] Full feature parity and real-hardware validation
 
-The checked items above are implementation work in the repository. The unchecked items are not implemented yet. This branch has not been built with devkitPro or run on either console in this environment.
+The checked items above are implementation work in the repository. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
 
 ## Feature-parity requirements
 
