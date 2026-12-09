@@ -189,7 +189,6 @@ int main(int argc, char* argv[]) {
     }
 
     gpu.shutdown();
-    hidExitTouchScreen();
     romfsExit();
     return 0;
 }
