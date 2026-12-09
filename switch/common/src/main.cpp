@@ -11,6 +11,17 @@ namespace {
 
 using metrolist::UiComponents;
 using metrolist::UiTextureRegion;
+using metrolist::UiColor;
+using metrolist::UiRect;
+
+enum class Page : std::uint8_t { Home = 0, Search = 1, Library = 2 };
+
+constexpr UiColor Background{0.035f, 0.043f, 0.060f, 1.0f};
+constexpr UiColor Surface{0.055f, 0.068f, 0.088f, 1.0f};
+constexpr UiColor Border{0.14f, 0.17f, 0.21f, 1.0f};
+constexpr UiColor Primary{0.94f, 0.96f, 0.98f, 1.0f};
+constexpr UiColor Muted{0.60f, 0.65f, 0.72f, 1.0f};
+constexpr UiColor Accent{0.25f, 0.72f, 0.60f, 1.0f};
 
 constexpr std::uint32_t CoverSize = 256;
 using CoverPixels = std::array<std::uint8_t, CoverSize * CoverSize * 4U>;
@@ -24,111 +35,93 @@ void buildDemoCover(CoverPixels& pixels) noexcept {
             const std::int32_t dx = static_cast<std::int32_t>(x) - 128;
             const std::int32_t dy = static_cast<std::int32_t>(y) - 128;
             const bool center = (dx * dx + dy * dy) < 4300;
-
-            pixels[offset + 0] = static_cast<std::uint8_t>(
-                center ? 230U - (diagonal / 3U) : 30U + (diagonal / 7U)
-            );
-            pixels[offset + 1] = static_cast<std::uint8_t>(
-                center ? 85U + (x / 3U) : 35U + (y / 5U) + band * 18U
-            );
-            pixels[offset + 2] = static_cast<std::uint8_t>(
-                center ? 155U + (y / 5U) : 90U + (x / 4U)
-            );
+            pixels[offset] = static_cast<std::uint8_t>(center ? 230U - diagonal / 3U : 30U + diagonal / 7U);
+            pixels[offset + 1] = static_cast<std::uint8_t>(center ? 85U + x / 3U : 35U + y / 5U + band * 18U);
+            pixels[offset + 2] = static_cast<std::uint8_t>(center ? 155U + y / 5U : 90U + x / 4U);
             pixels[offset + 3] = 255;
         }
     }
 }
 
-void drawHomeScreen(
-    metrolist::GpuRuntime& gpu,
-    UiComponents& ui,
-    const UiTextureRegion& cover
-) noexcept {
-    auto& renderer = gpu.uiRenderer();
+void drawNavItem(UiComponents& ui, Page page, Page item, const char* text, float y) noexcept {
+    const bool selected = page == item;
+    const UiRect bounds{24.0f, y, 68.0f, 48.0f};
+    if (selected) {
+        ui.card(bounds, {0.10f, 0.22f, 0.20f, 1.0f}, {0.18f, 0.43f, 0.36f, 1.0f});
+    }
+    ui.label(31.0f, y + 16.0f, 1.15f, text, selected ? Accent : Muted);
+}
 
-    // Main canvas and navigation rail.
-    renderer.drawSolidRectDp(0.0f, 0.0f, 1280.0f, 720.0f,
-                             0.035f, 0.043f, 0.060f, 1.0f);
-    ui.card(
-        {16.0f, 16.0f, 84.0f, 688.0f},
-        {0.055f, 0.065f, 0.085f, 1.0f},
-        {0.12f, 0.14f, 0.18f, 1.0f}
-    );
-    ui.label(39.0f, 34.0f, 3.0f, "M", {0.38f, 0.82f, 0.70f, 1.0f});
-    ui.label(28.0f, 116.0f, 1.35f, "HOME", {0.90f, 0.94f, 0.98f, 1.0f});
-    ui.label(28.0f, 178.0f, 1.35f, "SEARCH", {0.58f, 0.63f, 0.70f, 1.0f});
-    ui.label(28.0f, 240.0f, 1.35f, "LIBRARY", {0.58f, 0.63f, 0.70f, 1.0f});
+void drawScaffold(UiComponents& ui, Page page) noexcept {
+    ui.card({16.0f, 16.0f, 84.0f, 688.0f}, Surface, Border);
+    ui.label(39.0f, 34.0f, 3.0f, "M", Accent);
+    drawNavItem(ui, page, Page::Home, "HOME", 112.0f);
+    drawNavItem(ui, page, Page::Search, "FIND", 174.0f);
+    drawNavItem(ui, page, Page::Library, "SAVED", 236.0f);
 
-    // Header.
-    ui.label(128.0f, 34.0f, 3.0f, "METROLIST", {0.94f, 0.96f, 0.98f, 1.0f});
-    ui.label(130.0f, 67.0f, 1.5f, "Your music, in one place", {0.58f, 0.64f, 0.72f, 1.0f});
-    ui.button(
-        {820.0f, 24.0f, 330.0f, 52.0f},
-        "SEARCH MUSIC",
-        {0.075f, 0.090f, 0.115f, 1.0f},
-        {0.78f, 0.83f, 0.90f, 1.0f},
-        {0.16f, 0.19f, 0.24f, 1.0f}
-    );
+    ui.label(128.0f, 30.0f, 2.8f, "METROLIST", Primary);
+    ui.label(130.0f, 64.0f, 1.35f, "Native Nintendo Switch interface", Muted);
+    ui.card({120.0f, 610.0f, 1128.0f, 82.0f}, Surface, Border);
+    ui.label(144.0f, 638.0f, 1.5f, "NOW PLAYING", Muted);
+    ui.label(330.0f, 638.0f, 1.5f, "No track selected", Primary);
+    ui.label(920.0f, 638.0f, 1.2f, "AUDIO BACKEND PENDING", Muted);
+}
 
-    // Featured panel with a real GPU texture and text.
-    ui.card(
-        {120.0f, 108.0f, 1128.0f, 252.0f},
-        {0.075f, 0.095f, 0.115f, 1.0f},
-        {0.15f, 0.18f, 0.22f, 1.0f}
-    );
+void drawHome(UiComponents& ui, const UiTextureRegion& cover) noexcept {
+    ui.card({120.0f, 108.0f, 1128.0f, 252.0f}, {0.075f, 0.095f, 0.115f, 1.0f}, Border);
     ui.image(cover, {144.0f, 128.0f, 212.0f, 212.0f});
-    ui.label(390.0f, 144.0f, 1.5f, "MADE FOR YOU", {0.43f, 0.82f, 0.72f, 1.0f});
-    ui.label(390.0f, 184.0f, 3.0f, "Your daily mix", {0.96f, 0.97f, 0.99f, 1.0f});
-    ui.label(392.0f, 232.0f, 1.75f, "A fresh collection for this demo screen", {0.64f, 0.69f, 0.76f, 1.0f});
-    ui.button(
-        {390.0f, 278.0f, 164.0f, 54.0f},
-        "PLAY",
-        {0.25f, 0.72f, 0.60f, 1.0f},
-        {0.025f, 0.060f, 0.050f, 1.0f},
-        {0.38f, 0.88f, 0.74f, 1.0f}
-    );
-    ui.button(
-        {570.0f, 278.0f, 164.0f, 54.0f},
-        "SHUFFLE",
-        {0.10f, 0.13f, 0.17f, 1.0f},
-        {0.89f, 0.92f, 0.96f, 1.0f},
-        {0.18f, 0.22f, 0.27f, 1.0f}
-    );
+    ui.label(390.0f, 144.0f, 1.5f, "WELCOME BACK", Accent);
+    ui.label(390.0f, 184.0f, 3.0f, "Discover your music", Primary);
+    ui.label(392.0f, 232.0f, 1.65f, "Your listening space, ready to explore.", Muted);
+    ui.button({390.0f, 278.0f, 190.0f, 54.0f}, "EXPLORE", Accent, {0.02f, 0.06f, 0.05f, 1.0f}, {0.38f, 0.88f, 0.74f, 1.0f});
 
-    // Reusable track-row components.
-    ui.label(122.0f, 392.0f, 2.5f, "RECENTLY PLAYED", {0.93f, 0.95f, 0.98f, 1.0f});
-    ui.trackRow(
-        {120.0f, 434.0f, 350.0f, 112.0f},
-        cover,
-        "Night Drive",
-        "Demo Artist",
-        true
-    );
-    ui.trackRow(
-        {486.0f, 434.0f, 350.0f, 112.0f},
-        cover,
-        "Afterglow",
-        "Demo Artist",
-        false
-    );
-    ui.trackRow(
-        {852.0f, 434.0f, 350.0f, 112.0f},
-        cover,
-        "Blue Horizon",
-        "Demo Artist",
-        false
-    );
+    ui.label(122.0f, 392.0f, 2.3f, "QUICK PICKS", Primary);
+    ui.trackRow({120.0f, 434.0f, 350.0f, 112.0f}, cover, "Night Drive", "Demo Artist", true);
+    ui.trackRow({486.0f, 434.0f, 350.0f, 112.0f}, cover, "Afterglow", "Demo Artist", false);
+    ui.trackRow({852.0f, 434.0f, 350.0f, 112.0f}, cover, "Blue Horizon", "Demo Artist", false);
+}
 
-    // Bottom player strip is a visual component only; playback is not wired.
-    ui.card(
-        {120.0f, 610.0f, 1128.0f, 82.0f},
-        {0.055f, 0.068f, 0.088f, 1.0f},
-        {0.14f, 0.17f, 0.21f, 1.0f}
-    );
-    ui.image(cover, {136.0f, 620.0f, 60.0f, 60.0f});
-    ui.label(214.0f, 626.0f, 1.8f, "Night Drive", {0.94f, 0.96f, 0.98f, 1.0f});
-    ui.label(214.0f, 652.0f, 1.3f, "Demo Artist", {0.60f, 0.65f, 0.72f, 1.0f});
-    ui.label(600.0f, 637.0f, 1.5f, "PREVIEW UI - AUDIO NOT CONNECTED", {0.54f, 0.61f, 0.69f, 1.0f});
+void drawSearch(UiComponents& ui, const UiTextureRegion& cover) noexcept {
+    ui.label(124.0f, 112.0f, 2.8f, "SEARCH", Primary);
+    ui.label(126.0f, 151.0f, 1.5f, "Find artists, albums and tracks", Muted);
+    ui.card({120.0f, 190.0f, 1080.0f, 66.0f}, Surface, {0.20f, 0.25f, 0.30f, 1.0f});
+    ui.label(148.0f, 214.0f, 1.8f, "Search is ready for the music service connection", Muted);
+    ui.label(124.0f, 292.0f, 2.1f, "POPULAR IN THIS DEMO", Primary);
+    ui.trackRow({120.0f, 334.0f, 520.0f, 104.0f}, cover, "Night Drive", "Demo Artist - Track", false);
+    ui.trackRow({664.0f, 334.0f, 520.0f, 104.0f}, cover, "Afterglow", "Demo Artist - Track", false);
+    ui.trackRow({120.0f, 454.0f, 520.0f, 104.0f}, cover, "Blue Horizon", "Demo Artist - Track", false);
+    ui.trackRow({664.0f, 454.0f, 520.0f, 104.0f}, cover, "Quiet Streets", "Demo Artist - Track", false);
+    ui.label(124.0f, 570.0f, 1.2f, "Search backend and on-screen keyboard are not connected yet.", Muted);
+}
+
+void drawLibrary(UiComponents& ui, const UiTextureRegion& cover) noexcept {
+    ui.label(124.0f, 112.0f, 2.8f, "YOUR LIBRARY", Primary);
+    ui.label(126.0f, 151.0f, 1.5f, "Your saved music, playlists and albums", Muted);
+    ui.button({120.0f, 196.0f, 160.0f, 48.0f}, "PLAYLISTS", Accent, {0.02f, 0.06f, 0.05f, 1.0f}, Accent);
+    ui.button({294.0f, 196.0f, 140.0f, 48.0f}, "ALBUMS", Surface, Primary, Border);
+    ui.button({448.0f, 196.0f, 140.0f, 48.0f}, "ARTISTS", Surface, Primary, Border);
+    ui.label(124.0f, 282.0f, 2.1f, "PLAYLISTS", Primary);
+    ui.trackRow({120.0f, 324.0f, 520.0f, 104.0f}, cover, "Favorites", "0 saved tracks", false);
+    ui.trackRow({664.0f, 324.0f, 520.0f, 104.0f}, cover, "Recently played", "Listening history", false);
+    ui.trackRow({120.0f, 444.0f, 520.0f, 104.0f}, cover, "Downloads", "Offline collection", false);
+    ui.trackRow({664.0f, 444.0f, 520.0f, 104.0f}, cover, "Your playlists", "Saved collections", false);
+    ui.label(124.0f, 570.0f, 1.2f, "Library persistence and service sync are not connected yet.", Muted);
+}
+
+void drawPage(UiComponents& ui, Page page, const UiTextureRegion& cover) noexcept {
+    drawScaffold(ui, page);
+    switch (page) {
+        case Page::Home: drawHome(ui, cover); break;
+        case Page::Search: drawSearch(ui, cover); break;
+        case Page::Library: drawLibrary(ui, cover); break;
+    }
+}
+
+Page pageFromX(float x, float y) noexcept {
+    if (x < 112.0f && y >= 100.0f && y < 166.0f) return Page::Home;
+    if (x < 112.0f && y >= 166.0f && y < 228.0f) return Page::Search;
+    if (x < 112.0f && y >= 228.0f && y < 292.0f) return Page::Library;
+    return Page::Home;
 }
 
 } // namespace
@@ -137,20 +130,14 @@ int main(int argc, char* argv[]) {
     (void)argc;
     (void)argv;
 
-    const u32 supportedStyles =
-        HidNpadStyleTag_NpadFullKey |
-        HidNpadStyleTag_NpadHandheld |
-        HidNpadStyleTag_NpadJoyDual |
-        HidNpadStyleTag_NpadJoyLeft |
-        HidNpadStyleTag_NpadJoyRight;
-    padConfigureInput(1, supportedStyles);
-
+    padConfigureInput(1, HidNpadStyleTag_NpadFullKey | HidNpadStyleTag_NpadHandheld |
+        HidNpadStyleTag_NpadJoyDual | HidNpadStyleTag_NpadJoyLeft | HidNpadStyleTag_NpadJoyRight);
     PadState pad{};
     padInitializeDefault(&pad);
+    hidInitializeTouchScreen();
 
-    const Result romfsResult = romfsInit();
-    if (R_FAILED(romfsResult)) {
-        std::fprintf(stderr, "[Metrolist NX] Failed to mount RomFS: 0x%08X\n", static_cast<unsigned>(romfsResult));
+    if (R_FAILED(romfsInit())) {
+        std::fprintf(stderr, "[Metrolist NX] Failed to mount RomFS.\n");
         return 1;
     }
 
@@ -164,23 +151,37 @@ int main(int argc, char* argv[]) {
     static CoverPixels coverPixels{};
     buildDemoCover(coverPixels);
     UiTextureRegion cover{};
-    if (!gpu.uiRenderer().registerImage(
-            coverPixels.data(), CoverSize, CoverSize, cover)) {
-        std::fprintf(stderr, "[Metrolist NX] Demo artwork did not fit in the UI texture atlas.\n");
+    if (!gpu.uiRenderer().registerImage(coverPixels.data(), CoverSize, CoverSize, cover)) {
+        std::fprintf(stderr, "[Metrolist NX] Demo artwork could not be registered.\n");
     }
 
     UiComponents ui(gpu.uiRenderer());
-
+    Page page = Page::Home;
     while (appletMainLoop()) {
         padUpdate(&pad);
+        const u64 buttons = padGetButtonsDown(&pad);
+        if ((buttons & HidNpadButton_Plus) != 0) break;
+        if ((buttons & HidNpadButton_Left) != 0) {
+            page = static_cast<Page>((static_cast<unsigned>(page) + 2U) % 3U);
+        }
+        if ((buttons & HidNpadButton_Right) != 0) {
+            page = static_cast<Page>((static_cast<unsigned>(page) + 1U) % 3U);
+        }
 
-        if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) {
-            break;
+        HidTouchScreenState touch{};
+        if (hidGetTouchScreenStates(&touch, 1) > 0 && touch.count > 0) {
+            const auto logical = metrolist::ui::mapTouchToLogicalDp(
+                gpu.viewport(), static_cast<float>(touch.touches[0].x),
+                static_cast<float>(touch.touches[0].y));
+            if (logical.insideViewport) page = pageFromX(logical.xDp, logical.yDp);
+        }
+
+        if ((buttons & HidNpadButton_A) != 0) {
+            // A confirms the current page; Left/Right changes the section.
         }
 
         gpu.beginUiFrame();
-        drawHomeScreen(gpu, ui, cover);
-
+        drawPage(ui, page, cover);
         if (!gpu.presentFrame()) {
             std::fprintf(stderr, "[Metrolist NX] Frame presentation failed.\n");
             break;
@@ -188,6 +189,7 @@ int main(int argc, char* argv[]) {
     }
 
     gpu.shutdown();
+    hidExitTouchScreen();
     romfsExit();
     return 0;
 }
