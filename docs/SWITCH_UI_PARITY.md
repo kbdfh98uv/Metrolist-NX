@@ -141,3 +141,10 @@ These tests cover the adaptive breakpoints, navigation type, pane counts, Home s
 - A CPU staging array is copied into one of three GPU vertex buffers chosen by the swapchain image slot. This avoids rewriting the same GPU memory while an earlier frame may still be in flight.
 
 The frame entry point calls `beginUiFrame()` before each presentation. Native page code can enqueue rectangles with `drawSolidRectDp(...)`. No Home/Search/Library/player page currently feeds this renderer, so the visible application is still only the background clear. Textures, cover art, font rasterization, text shaping, rounded geometry, clipping, scroll behavior and actual screen composition remain outstanding.
+
+
+## Touch coordinate mapping
+
+The shared viewport now exposes `mapTouchToLogicalDp()`. It converts raw display-pixel coordinates into the same 1280×720 logical dp surface used by the landscape tablet layout. Touches that land in the aspect-ratio letterbox/pillarbox margins are explicitly marked outside the UI viewport and must not activate controls. Host tests cover center-point conversion, out-of-viewport rejection and invalid viewport dimensions.
+
+The helper is independent of libnx HID polling so it can be tested on the host and reused by both the Switch 1 and Switch 2 input backends.
