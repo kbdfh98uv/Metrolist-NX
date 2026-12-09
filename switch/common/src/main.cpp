@@ -19,6 +19,12 @@ int main(int argc, char* argv[]) {
     PadState pad{};
     padInitializeDefault(&pad);
 
+    const Result romfsResult = romfsInit();
+    if (R_FAILED(romfsResult)) {
+        std::fprintf(stderr, "[Metrolist NX] Failed to mount RomFS: 0x%08X\\n", static_cast<unsigned>(romfsResult));
+        return 1;
+    }
+
     metrolist::GpuRuntime gpu;
     if (!gpu.initialize()) {
         std::fprintf(stderr, "[Metrolist NX] Native graphics initialization failed.\n");
@@ -39,5 +45,6 @@ int main(int argc, char* argv[]) {
     }
 
     gpu.shutdown();
+    romfsExit();
     return 0;
 }
