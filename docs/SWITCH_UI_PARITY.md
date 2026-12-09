@@ -106,3 +106,25 @@ Android-only behavior such as intents, background services, app widgets, notific
 The native runtime now creates the Dk device, graphics queue, three-image native NWindow swapchain, per-image command buffers, and submits a render-target clear before presenting the image. This validates the low-level frame/present path in source, not the Android UI. The current frame is still a background clear; the production widget renderer, text, artwork, layouts, route handling, network, persistence and playback remain to be implemented.
 
 No Switch 1/2 NRO build or console execution has been verified yet in this environment.
+
+
+## Native layout model added
+
+The native source now contains `switch/common/include/metrolist/AndroidTabletLayout.hpp` and `switch/common/src/AndroidTabletLayout.cpp`.
+
+The module implements:
+
+- AndroidX WindowSizeClass thresholds used by the Android source: width 600 / 840 / 1200 / 1600 dp and height 480 / 900 dp.
+- TOUCH/tablet navigation policy, recommended and maximum pane counts, horizontal Home shelf behavior and the 16 dp / 8 dp shelf spacing rule.
+- An aspect-preserving logical-dp viewport transform for native pixel dimensions. It calculates scale and letterbox offsets instead of stretching the tablet layout.
+- The landscape/tablet player geometry from `PlayerLayout.kt`: 720 dp compact-height threshold, 600 dp compact-width threshold, 574 dp / 460 dp chrome heights, 64 dp / 104 dp main controls, 48 dp top controls, compact padding and section gaps, 160 dp artwork minimum, lyrics drawer sizing and 760 dp content maximum.
+
+The player geometry requires `TabletPlayerTokens` to be supplied with the existing Android artwork-size and landscape-padding design-token values. Those values are intentionally not guessed or replaced with Switch-only values.
+
+Host unit tests are available through:
+
+```sh
+make -C switch test-ui
+```
+
+These tests cover the adaptive breakpoints, navigation type, pane counts, Home shelf spacing, aspect-preserving viewport mapping, and landscape player geometry. They validate the layout math only; they do not constitute a rendered screen or a hardware test.
