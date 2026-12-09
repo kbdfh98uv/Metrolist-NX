@@ -113,6 +113,35 @@ DisplayViewport makeDisplayViewport(
     };
 }
 
+LogicalTouchPoint mapTouchToLogicalDp(
+    const DisplayViewport& viewport,
+    float pixelX,
+    float pixelY
+) noexcept {
+    if (viewport.scale <= 0.0f ||
+        viewport.pixelWidth == 0 ||
+        viewport.pixelHeight == 0 ||
+        viewport.logicalWidthDp <= 0.0f ||
+        viewport.logicalHeightDp <= 0.0f) {
+        return {0.0f, 0.0f, false};
+    }
+
+    const float contentWidth = viewport.logicalWidthDp * viewport.scale;
+    const float contentHeight = viewport.logicalHeightDp * viewport.scale;
+    const float localX = pixelX - viewport.offsetX;
+    const float localY = pixelY - viewport.offsetY;
+
+    const bool inside =
+        localX >= 0.0f && localY >= 0.0f &&
+        localX < contentWidth && localY < contentHeight;
+
+    return {
+        localX / viewport.scale,
+        localY / viewport.scale,
+        inside,
+    };
+}
+
 TabletPlayerLayout calculateTabletPlayerLayout(
     float maxWidthDp,
     float maxHeightDp,
