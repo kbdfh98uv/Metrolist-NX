@@ -63,6 +63,14 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - Added host tests for breakpoints, navigation, pane counts, shelf spacing, viewport scale/letterboxing and player geometry. The standalone C++17 test build completed successfully in this environment.
 - These tests cover layout calculations only. No UI widgets, text, artwork, route screens or actual GPU draw calls are implemented yet.
 
+### DKSH runtime loading and RomFS packaging added
+
+- Added `ShaderModule.hpp/.cpp` to read DKSH files from RomFS, validate the DKSH magic/header and program-table bounds, check section alignment/lengths, allocate GPU code memory, initialize a Dk shader and verify its stage.
+- `GpuRuntime` now requires and loads the vertex, textured-fragment and solid-fragment modules before entering the frame loop.
+- Switch 1 and Switch 2 Makefiles compile their own target shaders and package them into their own `romfs/shaders` directory. The RomFS path is exported as an absolute NRO flag so the devkit recursive make does not accidentally shift it into `build/romfs`.
+- Host C++17 syntax checking of the DKSH loader against the actual supplied Deko3D and Drako3D public headers passed for both targets.
+- No UAM/UAM2 shader binaries were generated here, no complete devkit cross-build has run, and the frame loop still clears/presents without binding shader state or drawing UI.
+
 ### Remaining implementation
 
 - [ ] Run both Makefiles in the actual devkitPro / Ounce devkit toolchain.
