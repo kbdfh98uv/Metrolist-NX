@@ -107,3 +107,11 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - [ ] Rounded rectangles, clipping, scrolling and reusable UI component tree
 - [ ] Font atlas generation, glyph metrics, text shaping and localized text rendering
 - [ ] Build the Android Home/Search/Library/player page composition on top of native models
+
+
+## 2026-12-08 — Tablet-coordinate touch mapping
+
+- Added a platform-independent touch-coordinate conversion from physical display pixels to the logical 1280×720 tablet UI surface.
+- The mapping accounts for the centered aspect-preserving viewport and rejects taps in letterbox/pillarbox margins.
+- Added host tests for center conversion, out-of-bounds rejection and invalid display dimensions.
+- This is the coordinate layer only; libnx/Drako3D touch polling and dispatch to actual UI controls are not wired yet.
