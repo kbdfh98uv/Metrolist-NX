@@ -77,7 +77,7 @@ sh switch/scripts/compile_shaders.sh switch1
 sh switch/scripts/compile_shaders.sh switch2
 ```
 
-The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. The target Makefiles copy the correct `.dksh` files into their own `romfs/shaders/` directory and add that RomFS to the NRO. Do not share DKSH binaries between Maxwell and Ampere. The native runtime now loads and validates the three modules from RomFS; it does not yet bind them or issue UI draw calls.
+The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. The target Makefiles copy the correct `.dksh` files into their own `romfs/shaders/` directory and add that RomFS to the NRO. Do not share DKSH binaries between Maxwell and Ampere. The native runtime now loads and validates the three modules from RomFS. The initial `UiRenderer` binds the vertex and solid-fragment modules and draws batched solid-color rectangles with alpha blending; it uses three per-swapchain vertex buffers to avoid CPU/GPU overlap. The application entry point does not yet submit any Metrolist screen components, and texture/font rendering remains pending.
 
 ## Build both targets
 
@@ -107,10 +107,10 @@ These are layout-math tests, not a substitute for rendering and hardware validat
 
 - `common/include/metrolist/gpu_api.hpp` chooses the native Deko3D or Drako3D public header at compile time.
 - `common/include/metrolist/GpuRuntime.hpp` declares the shared GPU device/queue lifecycle.
-- `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path. It also loads and validates the target's three DKSH modules from RomFS.
+- `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path. It also loads the target's three DKSH modules from RomFS and integrates `UiRenderer`.
 - `common/src/main.cpp` owns the Horizon applet/controller lifecycle and drives native frame presentation.
 
-This is the first native rendering foundation, not a claim of Android parity. It compiles/packages target-specific shaders and loads/validates them at startup, but the frame path still only clears and presents a native Dk swapchain image. It does not yet bind shaders, draw the Android tablet UI, access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
+This is the first native rendering foundation, not a claim of Android parity. It compiles/packages target-specific shaders and loads/validates them at startup. The renderer can bind shaders and draw solid-color quads, but the application does not yet compose Android tablet pages or draw textures/text. It also does not yet access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
 
 ## Build verification
 
