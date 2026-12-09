@@ -91,6 +91,18 @@ Clean each target before changing SDK versions or switching local compiler confi
 make -C switch clean
 ```
 
+## Native Android tablet layout model
+
+The native UI geometry model is in `common/include/metrolist/AndroidTabletLayout.hpp` and `common/src/AndroidTabletLayout.cpp`. It mirrors the Android width/height breakpoints, navigation policy, Home shelf layout, aspect-preserving logical viewport, and landscape player geometry. Its player-artwork and landscape-padding design tokens are passed in from the Android reference values rather than guessed.
+
+Run its host tests without a Switch toolchain:
+
+```sh
+make -C switch test-ui
+```
+
+These are layout-math tests, not a substitute for rendering and hardware validation.
+
 ## Current code in this directory
 
 - `common/include/metrolist/gpu_api.hpp` chooses the native Deko3D or Drako3D public header at compile time.
