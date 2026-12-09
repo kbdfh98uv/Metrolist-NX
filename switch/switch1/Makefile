@@ -27,18 +27,19 @@ LDFLAGS     := -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH)
 
 include $(DEVKITPRO)/libnx/switch_rules
 
-# switch_rules defines PORTLIBS and LIBNX; do not evaluate these before it.
 LIBDIRS     := $(PORTLIBS) $(LIBNX)
+DEKO3D_DEBUG ?= 0
+ifeq ($(DEKO3D_DEBUG),1)
+LIBS        := -ldeko3dd -lnx
+CFLAGS      += -DMETROLIST_DEKO3D_DEBUG=1
+CXXFLAGS    += -DMETROLIST_DEKO3D_DEBUG=1
+else
 LIBS        := -ldeko3d -lnx
+endif
 
-# INCLUDE is exported by the outer make and inherited by the recursive make.
-# Keep these additions outside the outer/inner conditional: the inner make
-# re-reads this file with BUILD=build and must also append its include paths.
 CFLAGS   += $(INCLUDE) -D__SWITCH__
 CXXFLAGS += $(INCLUDE) -D__SWITCH__
 
-# The outer invocation prepares shaders and enters the recursive devkitPro
-# build. The inner invocation compiles and links the actual NRO.
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export OUTPUT  := $(CURDIR)/$(TARGET)
@@ -67,7 +68,6 @@ export INCLUDE    := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
                      -I$(CURDIR)/$(BUILD)
 export LIBPATHS   := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-# Keep RomFS absolute because the recursive make runs from build/.
 export NROFLAGS += --romfsdir=$(TOPDIR)/romfs
 
 .PHONY: all clean shader-assets clean-shader-assets
