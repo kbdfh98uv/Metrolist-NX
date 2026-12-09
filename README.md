@@ -1,8 +1,20 @@
+# Metrolist NX — Nintendo Switch edition
+
+**Native Nintendo Switch 1 and Switch 2 port of Metrolist.** The goal is feature and visual parity with the Android tablet interface in landscape orientation, including the complete library, browsing, playback, lyrics, settings, playlists and other supported features.
+
+> **Development status:** the Switch port is under active development and is not yet feature-complete. The Android, iOS and desktop application remains the reference implementation.
+>
+> **Graphics policy:** this port uses native low-level GPU APIs only. Nintendo Switch 1 uses **Deko3D**; Nintendo Switch 2 uses **Drako3D**. OpenGL, OpenGL ES, Vulkan and Mesa are not part of the Metrolist NX rendering path.
+
+See [the Switch port architecture](docs/SWITCH_PORT.md), [graphics backend decisions](docs/SWITCH_GRAPHICS.md), and the [native build instructions](switch/README.md).
+
+---
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>
       <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
+      <h3>A Material Design YouTube Music client for Android, iOS, desktop and Nintendo Switch (native port in development)</h3>
       <div style="display: flex; gap: 1rem;">
         <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
         <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
