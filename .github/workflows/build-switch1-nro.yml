@@ -44,7 +44,9 @@ jobs:
         run: |
           set -euxo pipefail
           make -C switch/switch1 clean
-          make -C switch/switch1
+          make -C switch/switch1 all
+          echo "Checking generated NRO:"
+          ls -lah switch/switch1/MetrolistNX-Switch1.nro
           test -s switch/switch1/MetrolistNX-Switch1.nro
 
       - name: Upload NRO
