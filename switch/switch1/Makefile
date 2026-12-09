@@ -13,6 +13,7 @@ BUILD       := build
 SOURCES     := ../common/src
 DATA        :=
 INCLUDES    := ../common/include
+ROMFS       := romfs
 
 APP_TITLE   := Metrolist NX
 APP_AUTHOR  := Metrolist NX contributors
@@ -29,3 +30,21 @@ ASFLAGS     := -g $(ARCH)
 
 LIBDIRS     := $(PORTLIBS) $(LIBNX)
 LIBS        := -ldeko3d -lnx
+
+# Shader assets are generated on the host before devkitPro enters its
+# recursive build directory. Keep UAM and DKSH outputs target-specific.
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+.PHONY: shader-assets clean-shader-assets
+
+$(BUILD): shader-assets
+
+shader-assets:
+	sh "$(TOPDIR)/../scripts/compile_shaders.sh" switch1
+	mkdir -p "$(TOPDIR)/romfs/shaders"
+	cp "$(TOPDIR)/../generated/shaders/switch1/"*.dksh "$(TOPDIR)/romfs/shaders/"
+
+clean: clean-shader-assets
+
+clean-shader-assets:
+	rm -rf "$(TOPDIR)/romfs/shaders"
+endif
