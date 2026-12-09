@@ -115,3 +115,8 @@ This is the first native rendering foundation, not a claim of Android parity. It
 ## Build verification
 
 The repository branch is not currently being built on a machine with the required devkitPro, libnx/libounce, Deko3D/Drako3D and host shader tools. The commands above document the intended build; they have not been verified in this environment. A successful CI build and real-hardware test are still release gates.
+
+
+### Touch input coordinate layer
+
+`common/src/AndroidTabletLayout.cpp` now includes `mapTouchToLogicalDp()`, which maps native pixel positions into the shared tablet canvas and reports whether the position is inside the rendered viewport. The helper rejects touches in the unused bars introduced by aspect-preserving scaling. Host tests exercise this mapping. HID polling and widget-level pointer dispatch remain pending.
