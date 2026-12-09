@@ -79,7 +79,8 @@ The shared native source currently includes:
 - `GpuRuntime`: initializes a Dk device and graphics queue, with a debug callback and orderly teardown.
 - `gpu_api.hpp`: includes the correct target header based on the build definition.
 - `ShaderModule`: loads DKSH modules into Dk code memory and validates header lengths, program-table bounds, section alignment and expected shader stage.
+- `UiRenderer`: builds six-vertex rectangle batches in logical dp coordinates, binds the Dk shader/state/vertex APIs, enables alpha blending, and draws from one GPU vertex buffer per swapchain slot. This ring-buffer design avoids overwriting vertex memory while the GPU is processing a prior image.
 - Three RGBA8 images allocated as renderable/presentable Dk images and attached to the default NWindow through a Dk swapchain.
 - Three command buffers with per-swapchain-image command memory. The frame loop acquires an image, binds it as a render target, clears it, submits the command list and presents it.
 
-This validates the basic native frame/present path at source/API level. The current frame is only a solid background clear; shaders are loaded but are not yet bound to a pipeline or used for draw calls. Textured quads, text, artwork, the Android tablet UI, and YouTube Music access/playback remain unimplemented and require full cross-build and hardware validation.
+This validates the basic native frame/present path at source/API level. The current native app entry point does not yet enqueue screen components, so its visible frame remains a solid background clear. The renderer can draw queued solid rectangles, but textured-image quads, rounded clipping, glyph atlases, text, artwork, Android tablet page composition and YouTube Music access/playback remain unimplemented and require full cross-build and hardware validation.
