@@ -141,12 +141,31 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    // Keep a visible CPU-side diagnostic screen if native GPU startup fails.
+    // Previously this path returned immediately, which looked like a silent crash
+    // on console because stderr is not normally visible in Homebrew Menu.
+    consoleInit(nullptr);
+    consoleClear();
+    std::printf("Metrolist NX\\n");
+    std::printf("Starting native graphics...\\n");
+
     metrolist::GpuRuntime gpu;
     if (!gpu.initialize()) {
-        std::fprintf(stderr, "[Metrolist NX] Native graphics initialization failed.\n");
+        consoleClear();
+        std::printf("METROLIST NX - GRAPHICS INIT FAILED\\n\\n");
+        std::printf("Deko3D could not initialize.\\n");
+        std::printf("The app is being kept open so this is not\\n");
+        std::printf("mistaken for an unexplained crash.\\n\\n");
+        std::printf("Press + to exit.\\n");
+        while (appletMainLoop()) {
+            padUpdate(&pad);
+            if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
+        }
         romfsExit();
+        consoleExit(nullptr);
         return 1;
     }
+    consoleExit(nullptr);
 
     static CoverPixels coverPixels{};
     buildDemoCover(coverPixels);
