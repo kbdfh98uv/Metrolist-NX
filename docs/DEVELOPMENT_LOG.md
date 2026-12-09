@@ -53,6 +53,16 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - The repository includes GLSL source and `compile_shaders.sh`, which writes architecture-specific DKSH outputs and a SHA-256 manifest.
 - The script has not been run because UAM and UAM2 are not installed here. Runtime DKSH loading and pipeline creation are not implemented yet.
 
+### Android tablet layout model added
+
+- Added `AndroidTabletLayout.hpp/.cpp` as a native C++ layout layer separate from graphics API headers.
+- Mirrors AndroidX window width breakpoints (600 / 840 / 1200 / 1600 dp) and height breakpoints (480 / 900 dp).
+- Mirrors the TOUCH navigation rail/bar policy, pane counts, horizontal Home shelves and spacing.
+- Adds a logical-dp viewport mapping that preserves aspect ratio and centers letterboxing rather than stretching the design.
+- Mirrors the landscape/tablet player geometry from `PlayerLayout.kt`, while injecting the three existing Android player design-token values instead of guessing their values.
+- Added host tests for breakpoints, navigation, pane counts, shelf spacing, viewport scale/letterboxing and player geometry. The standalone C++17 test build completed successfully in this environment.
+- These tests cover layout calculations only. No UI widgets, text, artwork, route screens or actual GPU draw calls are implemented yet.
+
 ### Remaining implementation
 
 - [ ] Run both Makefiles in the actual devkitPro / Ounce devkit toolchain.
