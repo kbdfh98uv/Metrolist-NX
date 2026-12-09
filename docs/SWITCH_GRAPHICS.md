@@ -56,7 +56,7 @@ Metrolist NX includes:
 - `switch/scripts/compile_shaders.sh`, which selects UAM or UAM2 by target and emits separate files under `switch/generated/shaders/<target>/`.
 - A per-target `manifest.tsv` that records the source name, stage and compiled output hash.
 
-The script and sources are committed; generated DKSH files have not been built here because neither compiler is installed in this environment. The native runtime also does not load the generated files yet.
+The script and sources are committed. Target Makefiles compile with UAM/UAM2 before the recursive devkit build and package target-specific `.dksh` files into RomFS. The runtime now reads the vertex, textured-fragment and solid-fragment modules from RomFS, validates their DKSH metadata and checks their stages. Generated binaries have not been produced here because neither compiler is installed, so the loader has not been exercised with actual UAM/UAM2 output.
 
 ## Shared renderer interface
 
@@ -78,7 +78,8 @@ The shared native source currently includes:
 
 - `GpuRuntime`: initializes a Dk device and graphics queue, with a debug callback and orderly teardown.
 - `gpu_api.hpp`: includes the correct target header based on the build definition.
+- `ShaderModule`: loads DKSH modules into Dk code memory and validates header lengths, program-table bounds, section alignment and expected shader stage.
 - Three RGBA8 images allocated as renderable/presentable Dk images and attached to the default NWindow through a Dk swapchain.
 - Three command buffers with per-swapchain-image command memory. The frame loop acquires an image, binds it as a render target, clears it, submits the command list and presents it.
 
-This validates the basic native frame/present path at source/API level. The current frame is only a solid background clear. It does **not** yet compile or load the UI shader set, draw textured quads, render text or artwork, implement the Android tablet UI, or access/play YouTube Music. Those remain separate implementation milestones and require full cross-build and hardware validation.
+This validates the basic native frame/present path at source/API level. The current frame is only a solid background clear; shaders are loaded but are not yet bound to a pipeline or used for draw calls. Textured quads, text, artwork, the Android tablet UI, and YouTube Music access/playback remain unimplemented and require full cross-build and hardware validation.
