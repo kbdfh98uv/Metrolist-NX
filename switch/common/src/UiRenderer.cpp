@@ -137,12 +137,13 @@ bool UiRenderer::drawSolidRectDp(
     const float pixelHeight = static_cast<float>(viewport_.pixelHeight);
 
     const float clipLeft = (leftPx / pixelWidth) * 2.0f + ClipMinimum;
-    const float clipTop = (topPx / pixelHeight) * 2.0f + ClipMinimum;
+    const float clipTop = 1.0f - (topPx / pixelHeight) * 2.0f;
     const float clipRight = (rightPx / pixelWidth) * 2.0f + ClipMinimum;
-    const float clipBottom = (bottomPx / pixelHeight) * 2.0f + ClipMinimum;
+    const float clipBottom = 1.0f - (bottomPx / pixelHeight) * 2.0f;
 
-    // DkDeviceFlags_YAxisPointsDown is enabled, so logical top maps to -1
-    // and logical bottom maps to +1 in clip space.
+    // Deko3D 0.5.x defaults to an upward clip-space Y axis. With
+    // OriginUpperLeft, +1 maps to the first framebuffer row, so invert
+    // logical top-left pixel coordinates here (top -> +1, bottom -> -1).
     appendVertex(clipLeft, clipTop, 0.0f, 0.0f, red, green, blue, alpha);
     appendVertex(clipRight, clipTop, 1.0f, 0.0f, red, green, blue, alpha);
     appendVertex(clipRight, clipBottom, 1.0f, 1.0f, red, green, blue, alpha);
