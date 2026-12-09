@@ -11,6 +11,7 @@ namespace metrolist {
 namespace {
 
 constexpr std::uint32_t DkshMagic = 0x48534B44U;
+constexpr std::uint32_t MaxDkshFileSize = 8U * 1024U * 1024U;
 
 struct DkshHeader {
     std::uint32_t magic;
@@ -55,7 +56,7 @@ bool loadShaderModule(
 
     const std::streamoff fileLength = file.tellg();
     if (fileLength < static_cast<std::streamoff>(sizeof(DkshHeader)) ||
-        static_cast<std::uint64_t>(fileLength) > std::numeric_limits<std::uint32_t>::max()) {
+        static_cast<std::uint64_t>(fileLength) > MaxDkshFileSize) {
         std::fprintf(stderr, "[Metrolist NX] Invalid DKSH file length: %s\n", romfsPath);
         return false;
     }
@@ -91,8 +92,8 @@ bool loadShaderModule(
     const std::uint64_t payloadSize =
         static_cast<std::uint64_t>(header.controlSize) + header.codeSize;
 
-    if (payloadSize > bytes.size()) {
-        std::fprintf(stderr, "[Metrolist NX] Truncated DKSH payload: %s\n", romfsPath);
+    if (payloadSize != bytes.size()) {
+        std::fprintf(stderr, "[Metrolist NX] DKSH payload size does not match its header: %s\n", romfsPath);
         return false;
     }
 
