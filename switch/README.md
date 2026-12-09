@@ -52,6 +52,33 @@ switch/switch2/MetrolistNX-Switch2.nro
 
 Drako3D is currently a work in progress. Its supplied README says the Switch 2 shader compiler is not yet available and current S2 shaders must be hand-assembled. The final UI renderer therefore needs a tracked offline shader build pipeline. Do not assume that installing Drako3D alone completes the renderer.
 
+## Offline shader compilation
+
+Deko3D and Drako3D consume native DKSH shader modules. Compile shaders on the development PC; do not compile them at runtime on the console.
+
+- Switch 1 uses **UAM** (`uam`), the shader compiler for Deko3D / Maxwell.
+- Switch 2 uses **UAM2** (`uam2`), a separate host compiler for Drako3D / Ampere. UAM2 preserves the UAM command line and DKSH output, but emits the Switch 2 shader ABI and SM 8.6 code. Keep UAM and UAM2 installed side by side.
+
+Build UAM2 from its source repository with Meson and Ninja (Meson 1.7 or later; see the compiler README for its full host dependency list):
+
+```sh
+git clone https://github.com/ouncebrew/uam2
+cd uam2
+meson setup build
+ninja -C build
+```
+
+Place the resulting `uam2` host executable in `$DEVKITPRO/tools/bin` or add its directory to `PATH`. UAM for Switch 1 must likewise be available as `uam` on `PATH`.
+
+Compile this repository's current GLSL shader sources:
+
+```sh
+sh switch/scripts/compile_shaders.sh switch1
+sh switch/scripts/compile_shaders.sh switch2
+```
+
+The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. Do not share DKSH binaries between Maxwell and Ampere. The current runtime has not yet loaded these shader modules; the pipeline and UI draw integration remain in progress.
+
 ## Build both targets
 
 ```sh
