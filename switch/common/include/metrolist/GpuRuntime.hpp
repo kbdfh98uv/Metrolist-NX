@@ -45,6 +45,7 @@ public:
     }
 
     UiRenderer& uiRenderer() noexcept { return uiRenderer_; }
+    const ui::DisplayViewport& viewport() const noexcept { return viewport_; }
 
     std::uint32_t width() const noexcept { return width_; }
     std::uint32_t height() const noexcept { return height_; }
