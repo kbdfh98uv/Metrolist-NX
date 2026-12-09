@@ -168,6 +168,19 @@ bool GpuRuntime::initializeCommandBuffers() noexcept {
     return true;
 }
 
+bool GpuRuntime::initializeShaders() noexcept {
+    return
+        loadShaderModule(device_, "romfs:/shaders/ui_quad.dksh", DkStage_Vertex, shaders_[0]) &&
+        loadShaderModule(device_, "romfs:/shaders/ui_image.dksh", DkStage_Fragment, shaders_[1]) &&
+        loadShaderModule(device_, "romfs:/shaders/ui_solid.dksh", DkStage_Fragment, shaders_[2]);
+}
+
+void GpuRuntime::releaseShaders() noexcept {
+    for (auto& shader : shaders_) {
+        unloadShaderModule(shader);
+    }
+}
+
 bool GpuRuntime::initialize() noexcept {
     if (isReady()) {
         return true;
@@ -184,6 +197,11 @@ bool GpuRuntime::initialize() noexcept {
     }
 
     if (!initializeCommandBuffers()) {
+        shutdown();
+        return false;
+    }
+
+    if (!initializeShaders()) {
         shutdown();
         return false;
     }
@@ -276,6 +294,7 @@ void GpuRuntime::shutdown() noexcept {
     }
 
     releaseCommandBuffers();
+    releaseShaders();
     releaseSwapchain();
 
     if (queue_ != nullptr) {
