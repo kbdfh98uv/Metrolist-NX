@@ -89,6 +89,10 @@ bool GpuRuntime::initializeSwapchain() noexcept {
         return false;
     }
 
+    // Use a fixed logical tablet canvas. The viewport preserves its aspect
+    // ratio and scales the same UI to handheld and docked output.
+    viewport_ = ui::makeDisplayViewport(width_, height_, 1280.0f, 720.0f);
+
     DkImageLayoutMaker layoutMaker{};
     dkImageLayoutMakerDefaults(&layoutMaker, device_);
     layoutMaker.flags = DkImageFlags_UsageRender | DkImageFlags_UsagePresent;
@@ -169,13 +173,21 @@ bool GpuRuntime::initializeCommandBuffers() noexcept {
 }
 
 bool GpuRuntime::initializeShaders() noexcept {
-    return
-        loadShaderModule(device_, "romfs:/shaders/ui_quad.dksh", DkStage_Vertex, shaders_[0]) &&
-        loadShaderModule(device_, "romfs:/shaders/ui_image.dksh", DkStage_Fragment, shaders_[1]) &&
-        loadShaderModule(device_, "romfs:/shaders/ui_solid.dksh", DkStage_Fragment, shaders_[2]);
+    if (!loadShaderModule(device_, "romfs:/shaders/ui_quad.dksh", DkStage_Vertex, shaders_[0]) ||
+        !loadShaderModule(device_, "romfs:/shaders/ui_image.dksh", DkStage_Fragment, shaders_[1]) ||
+        !loadShaderModule(device_, "romfs:/shaders/ui_solid.dksh", DkStage_Fragment, shaders_[2])) {
+        return false;
+    }
+
+    return uiRenderer_.initialize(
+        device_,
+        &shaders_[0].shader,
+        &shaders_[2].shader
+    );
 }
 
 void GpuRuntime::releaseShaders() noexcept {
+    uiRenderer_.shutdown();
     for (auto& shader : shaders_) {
         unloadShaderModule(shader);
     }
@@ -220,6 +232,23 @@ bool GpuRuntime::initialize() noexcept {
     return true;
 }
 
+void GpuRuntime::beginUiFrame() noexcept {
+    uiRenderer_.beginFrame(viewport_);
+}
+
+bool GpuRuntime::drawSolidRectDp(
+    float x,
+    float y,
+    float width,
+    float height,
+    float red,
+    float green,
+    float blue,
+    float alpha
+) noexcept {
+    return uiRenderer_.drawSolidRectDp(x, y, width, height, red, green, blue, alpha);
+}
+
 bool GpuRuntime::presentFrame() noexcept {
     if (!isReady()) {
         return false;
@@ -254,6 +283,11 @@ bool GpuRuntime::presentFrame() noexcept {
         0.055f,
         1.0f
     );
+
+    if (!uiRenderer_.flush(commandBuffer, static_cast<std::uint32_t>(imageSlot))) {
+        std::fprintf(stderr, "[Metrolist NX] UI batch submission failed.\n");
+        return false;
+    }
 
     const DkCmdList commands = dkCmdBufFinishList(commandBuffer);
     dkQueueSubmitCommands(queue_, commands);
@@ -309,6 +343,7 @@ void GpuRuntime::shutdown() noexcept {
 
     width_ = 0;
     height_ = 0;
+    viewport_ = {};
 }
 
 } // namespace metrolist
