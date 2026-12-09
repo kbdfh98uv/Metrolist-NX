@@ -82,3 +82,27 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - [ ] Implement native audio decoding, streaming, buffering, seeking and playback.
 - [ ] Implement controller/touch focus parity and suspend/resume behavior.
 - [ ] Run visual and functional acceptance on Switch 1 and Switch 2 hardware.
+
+
+## 2026-12-08 — Native UI quad renderer
+
+### Implemented
+
+- Added `UiRenderer.hpp/.cpp` with a logical-dp rectangle queue and a Deko3D/Drako3D solid-color triangle batch.
+- Added vertex attributes matching the existing `ui_quad.vert` inputs (position, UV and RGBA color).
+- Added native Dk shader binding, rasterizer, multisample, color write, alpha blend, vertex-buffer, viewport and scissor state binding.
+- Added three per-swapchain GPU vertex buffers. Once a swapchain image is acquired, its corresponding buffer is used for that frame; CPU staging is copied only into the acquired slot.
+- Integrated the renderer into `GpuRuntime` and exposed `beginUiFrame()` / `drawSolidRectDp(...)`.
+
+### Verification
+
+- The GitHub Actions run [#32](https://github.com/kbdfh98uv/Metrolist-NX/actions/runs/48206558039) completed successfully. It ran the host-side adaptive-layout tests and checked the shader script with `sh -n`.
+- A host C++17 API syntax check for the Dk vertex, blend, viewport/scissor and draw command calls passed against the supplied Deko3D and Drako3D public headers.
+- No devkitPro/Ounce cross-build or physical-console execution has been performed. The shader binaries have not yet been generated with UAM/UAM2, and the main application does not yet enqueue the real Metrolist page components.
+
+### Remaining renderer work
+
+- [ ] Textured image upload, descriptor creation, samplers and artwork cache
+- [ ] Rounded rectangles, clipping, scrolling and reusable UI component tree
+- [ ] Font atlas generation, glyph metrics, text shaping and localized text rendering
+- [ ] Build the Android Home/Search/Library/player page composition on top of native models
