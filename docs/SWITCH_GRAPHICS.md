@@ -30,7 +30,7 @@ Input and platform event handling may be implemented with libnx/libounce. If a f
 
 ## Drako3D constraints
 
-The supplied Drako3D project identifies itself as work in progress. Its README lists the current feature set and states that a Switch 2 shader compiler is not yet available; the current documented workflow requires hand-assembled S2 shaders. Its source Makefile expects:
+The supplied Drako3D project identifies itself as work in progress. Its README says the shader compiler is not bundled with Drako3D and describes hand-assembled S2 shaders as the current low-level workflow. A separate host-side compiler, **UAM2**, is available for Drako3D and emits the matching DKSH / SM 8.6 output. Drako3D itself still has no runtime shader compiler. Its source Makefile expects:
 
 - devkitPro
 - libounce for the default Ampere / Switch 2 build
@@ -39,6 +39,24 @@ The supplied Drako3D project identifies itself as work in progress. Its README l
 The Drako3D library must be built for the correct GPU architecture. The default is Ampere; the library's Maxwell option is not used by the Metrolist NX Switch 1 target.
 
 Do not check a Switch 1 shader binary into the Switch 2 asset directory, or vice versa. Each shader asset must record its source, target architecture, tool version and generation command.
+
+## Offline shader compilers
+
+The shader compiler is a host build tool, not a Switch runtime dependency:
+
+- Switch 1 uses **UAM** (`uam`) for Deko3D / Maxwell shader binaries.
+- Switch 2 uses **UAM2** (`uam2`) for Drako3D / Ampere shader binaries. UAM2 keeps UAM's command-line shape and DKSH container output but emits the Switch 2 shader ABI and raw SM 8.6 code.
+- Keep both compilers installed side by side. Never load a Maxwell DKSH file on Switch 2 or an Ampere DKSH file on Switch 1.
+
+UAM2 is maintained separately from Drako3D. Its README supports GLSL and SPIR-V input, the standard shader stages, DKSH output, raw SM 8.6 output and NAK assembly output. It is built on the host with Meson and Ninja; the full dependency list is in its own README.
+
+Metrolist NX includes:
+
+- GLSL source under `switch/shaders/`.
+- `switch/scripts/compile_shaders.sh`, which selects UAM or UAM2 by target and emits separate files under `switch/generated/shaders/<target>/`.
+- A per-target `manifest.tsv` that records the source name, stage and compiled output hash.
+
+The script and sources are committed; generated DKSH files have not been built here because neither compiler is installed in this environment. The native runtime also does not load the generated files yet.
 
 ## Shared renderer interface
 
