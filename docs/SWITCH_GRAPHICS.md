@@ -56,7 +56,7 @@ Metrolist NX includes:
 - `switch/scripts/compile_shaders.sh`, which selects UAM or UAM2 by target and emits separate files under `switch/generated/shaders/<target>/`.
 - A per-target `manifest.tsv` that records the source name, stage and compiled output hash.
 
-The script and sources are committed. Target Makefiles compile with UAM/UAM2 before the recursive devkit build and package target-specific `.dksh` files into RomFS. The runtime now reads the vertex, textured-fragment and solid-fragment modules from RomFS, validates their DKSH metadata and checks their stages. Generated binaries have not been produced here because neither compiler is installed, so the loader has not been exercised with actual UAM/UAM2 output.
+The script and sources are committed. Target Makefiles compile with UAM/UAM2 before the recursive devkit build and package target-specific `.dksh` files into RomFS. The runtime reads the vertex, textured-fragment and solid-fragment modules from RomFS, validates their DKSH metadata and checks their stages. GitHub Actions generated all three Switch 1 DKSH files and successfully built the Switch 1 NRO for the current text/image renderer. Switch 2 UAM2 output and Drako3D hardware execution remain unverified.
 
 ## Shared renderer interface
 
@@ -83,7 +83,7 @@ The shared native source currently includes:
 - Three RGBA8 images allocated as renderable/presentable Dk images and attached to the default NWindow through a Dk swapchain.
 - Three command buffers with per-swapchain-image command memory. The frame loop acquires an image, binds it as a render target, clears it, submits the command list and presents it.
 
-This validates the basic native frame/present path at source/API level. The current native app entry point does not yet enqueue screen components, so its visible frame remains a solid background clear. The renderer can draw queued solid rectangles, but textured-image quads, rounded clipping, glyph atlases, text, artwork, Android tablet page composition and YouTube Music access/playback remain unimplemented and require full cross-build and hardware validation.
+The renderer now submits batched solid, image and glyph quads through a shared RGBA8 texture atlas. Text uses a bundled 8×8 ASCII bitmap font; cards, labels, buttons, images and track rows are composed by a reusable component layer. The app currently displays a local demo screen. Remote image decoding/cache, Unicode shaping, rounded clipping, scroll containers, widget input, Android tablet page parity and YouTube Music access/playback remain unimplemented and require further cross-build and hardware validation.
 
 
 ## 2D UI atlas and text pipeline — 2026-12-08
