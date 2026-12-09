@@ -99,6 +99,7 @@ HANDOFF.md
 
 # Nintendo Switch native builds
 switch/*/build/
+switch/generated/
 switch/**/*.nro
 switch/**/*.elf
 switch/**/*.nacp
