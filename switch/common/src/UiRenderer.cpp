@@ -1,12 +1,13 @@
 #include <metrolist/UiRenderer.hpp>
 
 #include <cstdio>
+#include <cstring>
+#include <new>
 
 namespace metrolist {
 namespace {
 
 constexpr float ClipMinimum = -1.0f;
-constexpr float ClipMaximum = 1.0f;
 
 } // namespace
 
@@ -29,47 +30,58 @@ bool UiRenderer::initialize(
         return false;
     }
 
-    if (vertexMemory_ != nullptr) {
-        return true;
+    if (device_ != nullptr) {
+        return device_ == device;
     }
 
     device_ = device;
-    vertexShader_ = vertexShader;
-    fragmentShader_ = solidFragmentShader;
-
-    DkMemBlockMaker memoryMaker{};
-    dkMemBlockMakerDefaults(&memoryMaker, device_, VertexMemorySize);
-    memoryMaker.flags =
-        DkMemBlockFlags_CpuUncached |
-        DkMemBlockFlags_GpuCached;
-
-    vertexMemory_ = dkMemBlockCreate(&memoryMaker);
-    if (vertexMemory_ == nullptr) {
-        std::fprintf(stderr, "[Metrolist NX] UI vertex-buffer allocation failed.\n");
+    vertexShader_ = *vertexShader;
+    fragmentShader_ = *solidFragmentShader;
+    staging_.reset(new (std::nothrow) Vertex[MaxVertices]);
+    if (!staging_) {
+        std::fprintf(stderr, "[Metrolist NX] UI CPU staging allocation failed.\n");
         shutdown();
         return false;
     }
 
-    vertices_ = static_cast<Vertex*>(dkMemBlockGetCpuAddr(vertexMemory_));
-    if (vertices_ == nullptr) {
-        std::fprintf(stderr, "[Metrolist NX] UI vertex-buffer is not CPU-visible.\n");
-        shutdown();
-        return false;
+    for (std::uint32_t slot = 0; slot < SwapchainBufferCount; ++slot) {
+        DkMemBlockMaker memoryMaker{};
+        dkMemBlockMakerDefaults(&memoryMaker, device_, VertexMemorySize);
+        memoryMaker.flags =
+            DkMemBlockFlags_CpuUncached |
+            DkMemBlockFlags_GpuCached;
+
+        vertexMemory_[slot] = dkMemBlockCreate(&memoryMaker);
+        if (vertexMemory_[slot] == nullptr) {
+            std::fprintf(stderr, "[Metrolist NX] UI vertex-buffer allocation failed for slot %u.\n", slot);
+            shutdown();
+            return false;
+        }
+
+        gpuVertices_[slot] = static_cast<Vertex*>(dkMemBlockGetCpuAddr(vertexMemory_[slot]));
+        if (gpuVertices_[slot] == nullptr) {
+            std::fprintf(stderr, "[Metrolist NX] UI vertex-buffer slot %u is not CPU-visible.\n", slot);
+            shutdown();
+            return false;
+        }
     }
 
     return true;
 }
 
 void UiRenderer::shutdown() noexcept {
-    if (vertexMemory_ != nullptr) {
-        dkMemBlockDestroy(vertexMemory_);
-        vertexMemory_ = nullptr;
+    for (std::uint32_t slot = 0; slot < SwapchainBufferCount; ++slot) {
+        if (vertexMemory_[slot] != nullptr) {
+            dkMemBlockDestroy(vertexMemory_[slot]);
+            vertexMemory_[slot] = nullptr;
+        }
+        gpuVertices_[slot] = nullptr;
     }
 
-    vertices_ = nullptr;
-    vertexShader_ = nullptr;
-    fragmentShader_ = nullptr;
+    staging_.reset();
     device_ = nullptr;
+    vertexShader_ = {};
+    fragmentShader_ = {};
     vertexCount_ = 0;
     viewport_ = {};
 }
@@ -89,7 +101,7 @@ void UiRenderer::appendVertex(
     float blue,
     float alpha
 ) noexcept {
-    vertices_[vertexCount_++] = {
+    staging_[vertexCount_++] = {
         x, y, u, v, red, green, blue, alpha
     };
 }
@@ -104,13 +116,15 @@ bool UiRenderer::drawSolidRectDp(
     float blue,
     float alpha
 ) noexcept {
-    if (vertices_ == nullptr ||
+    if (!staging_ ||
         viewport_.scale <= 0.0f ||
+        viewport_.pixelWidth == 0 ||
+        viewport_.pixelHeight == 0 ||
         viewport_.logicalWidthDp <= 0.0f ||
         viewport_.logicalHeightDp <= 0.0f ||
         width <= 0.0f ||
         height <= 0.0f ||
-        vertexCount_ > (MaxQuads - 1U) * VertexCountPerQuad) {
+        vertexCount_ > MaxVertices - VertexCountPerQuad) {
         return false;
     }
 
@@ -119,14 +133,13 @@ bool UiRenderer::drawSolidRectDp(
     const float rightPx = viewport_.offsetX + (x + width) * viewport_.scale;
     const float bottomPx = viewport_.offsetY + (y + height) * viewport_.scale;
 
-    const float clipLeft =
-        (leftPx / static_cast<float>(viewport_.pixelWidth)) * 2.0f + ClipMinimum;
-    const float clipTop =
-        (topPx / static_cast<float>(viewport_.pixelHeight)) * 2.0f + ClipMinimum;
-    const float clipRight =
-        (rightPx / static_cast<float>(viewport_.pixelWidth)) * 2.0f + ClipMinimum;
-    const float clipBottom =
-        (bottomPx / static_cast<float>(viewport_.pixelHeight)) * 2.0f + ClipMinimum;
+    const float pixelWidth = static_cast<float>(viewport_.pixelWidth);
+    const float pixelHeight = static_cast<float>(viewport_.pixelHeight);
+
+    const float clipLeft = (leftPx / pixelWidth) * 2.0f + ClipMinimum;
+    const float clipTop = (topPx / pixelHeight) * 2.0f + ClipMinimum;
+    const float clipRight = (rightPx / pixelWidth) * 2.0f + ClipMinimum;
+    const float clipBottom = (bottomPx / pixelHeight) * 2.0f + ClipMinimum;
 
     // DkDeviceFlags_YAxisPointsDown is enabled, so logical top maps to -1
     // and logical bottom maps to +1 in clip space.
@@ -141,9 +154,12 @@ bool UiRenderer::drawSolidRectDp(
     return true;
 }
 
-bool UiRenderer::flush(DkCmdBuf commandBuffer) noexcept {
-    if (commandBuffer == nullptr || vertices_ == nullptr ||
-        vertexShader_ == nullptr || fragmentShader_ == nullptr) {
+bool UiRenderer::flush(DkCmdBuf commandBuffer, std::uint32_t imageSlot) noexcept {
+    if (commandBuffer == nullptr ||
+        !staging_ ||
+        imageSlot >= SwapchainBufferCount ||
+        vertexMemory_[imageSlot] == nullptr ||
+        gpuVertices_[imageSlot] == nullptr) {
         return false;
     }
 
@@ -155,9 +171,12 @@ bool UiRenderer::flush(DkCmdBuf commandBuffer) noexcept {
         return false;
     }
 
+    const std::uint32_t vertexBytes = vertexCount_ * sizeof(Vertex);
+    std::memcpy(gpuVertices_[imageSlot], staging_.get(), vertexBytes);
+
     const DkShader* shaders[] = {
-        vertexShader_,
-        fragmentShader_,
+        &vertexShader_,
+        &fragmentShader_,
     };
     dkCmdBufBindShaders(
         commandBuffer,
@@ -210,7 +229,6 @@ bool UiRenderer::flush(DkCmdBuf commandBuffer) noexcept {
     attributes[2].offset = 16;
     attributes[2].size = DkVtxAttribSize_4x32;
     attributes[2].type = DkVtxAttribType_Float;
-
     dkCmdBufBindVtxAttribState(commandBuffer, attributes, 3);
 
     DkVtxBufferState vertexBufferState{};
@@ -219,8 +237,8 @@ bool UiRenderer::flush(DkCmdBuf commandBuffer) noexcept {
     dkCmdBufBindVtxBufferState(commandBuffer, &vertexBufferState, 1);
 
     DkBufExtents vertexBuffer{};
-    vertexBuffer.addr = dkMemBlockGetGpuAddr(vertexMemory_);
-    vertexBuffer.size = vertexCount_ * sizeof(Vertex);
+    vertexBuffer.addr = dkMemBlockGetGpuAddr(vertexMemory_[imageSlot]);
+    vertexBuffer.size = vertexBytes;
     dkCmdBufBindVtxBuffers(commandBuffer, 0, &vertexBuffer, 1);
 
     DkViewport viewport{};
