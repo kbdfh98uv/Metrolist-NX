@@ -115,3 +115,31 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 - The mapping accounts for the centered aspect-preserving viewport and rejects taps in letterbox/pillarbox margins.
 - Added host tests for center conversion, out-of-bounds rejection and invalid display dimensions.
 - This is the coordinate layer only; libnx/Drako3D touch polling and dispatch to actual UI controls are not wired yet.
+
+
+## 2026-12-08 — Textured UI, bitmap text and reusable components
+
+### Implemented in source
+
+- Replaced the solid-only shader path with the existing textured fragment shader and a shared RGBA8 atlas.
+- Added a pitch-linear 1024×1024 DkImage, GPU-visible image/sampler descriptor storage and a linear clamp sampler.
+- Added atlas registration for decoded RGBA8 images with generated UV regions.
+- Reserved atlas space for a single white texel used by solid-color rectangles.
+- Added a public-domain 8×8 ASCII bitmap font atlas and text draw/measure methods.
+- Added reusable UiComponents: cards, labels, buttons, images and track rows.
+- Replaced the clear-only application frame with a local demo composition that exercises the text, image and component paths.
+- Kept the common implementation shared by Switch 1 Deko3D and Switch 2 Drako3D; no OpenGL path was added.
+
+### Known limitations
+
+- The image registration API consumes RGBA8 pixels supplied by a caller. There is not yet an image decoder, remote artwork loader, cache or texture eviction system.
+- Text currently covers ASCII U+0020–U+007E only; it has no shaping, kerning, fallback fonts or full UTF-8 handling.
+- Components are visual-only. Hit testing, touch/controller dispatch, keyboard focus, navigation, clipping stacks, scrolling and rounded geometry remain pending.
+- The Home screen is a renderer demonstration with generated artwork and sample names, not the Android tablet UI or a connected music player.
+- No audio, account/session, networking or persistence behavior is introduced by this work.
+
+### Verification
+
+- The Switch native checks GitHub Actions workflow passed the host layout tests and shader-script syntax validation for this revision.
+- The Switch 1 devkitA64 cross-build completed successfully. The job compiled the three Switch 1 shaders, linked MetrolistNX-Switch1.elf, generated a non-empty MetrolistNX-Switch1.nro (772 KiB) and uploaded artifact MetrolistNX-Switch1-NRO.
+- No physical Switch execution has been performed.
