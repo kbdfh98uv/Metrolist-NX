@@ -27,30 +27,18 @@ GpuRuntime::~GpuRuntime() {
     shutdown();
 }
 
-void GpuRuntime::onGpuDebugMessage(
-    void* userData,
-    const char* context,
-    DkResult result,
-    const char* message
-) {
-    (void)userData;
-    std::fprintf(
-        stderr,
-        "[Metrolist NX][GPU] %s (result=%d): %s\n",
-        context != nullptr ? context : "unknown context",
-        static_cast<int>(result),
-        message != nullptr ? message : "no message"
-    );
-}
-
 bool GpuRuntime::initializeDevice() noexcept {
     DkDeviceMaker deviceMaker{};
     dkDeviceMakerDefaults(&deviceMaker);
-    deviceMaker.cbDebug = &GpuRuntime::onGpuDebugMessage;
 
     // The devkitPro Switch image currently ships Deko3D 0.5.x, which does
     // not expose YAxisPointsDown. With OriginUpperLeft, clip-space Y remains
     // upward; UiRenderer performs the logical top-left to clip-space flip.
+    //
+    // Diagnostic builds intentionally leave cbDebug unset. libdeko3dd then
+    // installs its own fatal diagnostic handler, which reports the exact
+    // Deko3D entrypoint and validation message before terminating. A custom
+    // callback that only writes stderr and returns would suppress that path.
     deviceMaker.flags =
         DkDeviceFlags_DepthZeroToOne |
         DkDeviceFlags_OriginUpperLeft;
@@ -89,8 +77,6 @@ bool GpuRuntime::initializeSwapchain() noexcept {
         return false;
     }
 
-    // Use a fixed logical tablet canvas. The viewport preserves its aspect
-    // ratio and scales the same UI to handheld and docked output.
     viewport_ = ui::makeDisplayViewport(width_, height_, 1280.0f, 720.0f);
 
     DkImageLayoutMaker layoutMaker{};
@@ -220,13 +206,18 @@ bool GpuRuntime::initialize() noexcept {
 
     std::fprintf(
         stderr,
-        "[Metrolist NX] Native display ready: %ux%u, %s\n",
+        "[Metrolist NX] Native display ready: %ux%u, %s%s\n",
         width_,
         height_,
 #if defined(METROLIST_SWITCH2)
-        "Drako3D"
+        "Drako3D",
 #else
-        "Deko3D"
+        "Deko3D",
+#endif
+#if defined(METROLIST_DEKO3D_DEBUG)
+        " [DEBUG VALIDATION]"
+#else
+        ""
 #endif
     );
     return true;
@@ -254,9 +245,6 @@ bool GpuRuntime::presentFrame() noexcept {
         return false;
     }
 
-    // The swapchain acquire waits for the compositor to release this image.
-    // Command memory is ringed by swapchain slot, so a slot's command buffer
-    // is only reset when that same display image becomes available again.
     const int imageSlot = dkQueueAcquireImage(queue_, swapchain_);
     if (imageSlot < 0 || imageSlot >= static_cast<int>(SwapchainImageCount)) {
         std::fprintf(stderr, "[Metrolist NX] Swapchain returned an invalid image slot.\n");
@@ -271,9 +259,6 @@ bool GpuRuntime::presentFrame() noexcept {
     DkImageView const* colorTargets[] = { &colorView };
 
     dkCmdBufBindRenderTargets(commandBuffer, colorTargets, 1, nullptr);
-
-    // Clear the frame first, then let the native UI batch renderer overlay
-    // the current frame's Android-tablet layout commands.
     dkCmdBufClearColorFloat(
         commandBuffer,
         0,
