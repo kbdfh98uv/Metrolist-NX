@@ -62,7 +62,10 @@ AdaptiveLayout calculateAdaptiveLayout(
                 : NavigationSuiteType::ShortNavigationBarMedium;
     }
 
-    if (navigationType == NavigationSuiteType::ShortNavigationBarMedium && !slimNavBar) {
+    const bool usesNavigationBar =
+        navigationType == NavigationSuiteType::ShortNavigationBarCompact ||
+        navigationType == NavigationSuiteType::ShortNavigationBarMedium;
+    if (usesNavigationBar && !slimNavBar) {
         navigationType = NavigationSuiteType::NavigationBar;
     }
 
