@@ -36,6 +36,8 @@ if ! command -v "$COMPILER" >/dev/null 2>&1; then
 fi
 
 mkdir -p "$OUTPUT_DIR"
+# Remove stale outputs so a renamed/deleted shader can never leak into RomFS.
+rm -f "$OUTPUT_DIR"/*.dksh
 MANIFEST="$OUTPUT_DIR/manifest.tsv"
 : > "$MANIFEST"
 
