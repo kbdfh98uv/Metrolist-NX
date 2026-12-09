@@ -6,7 +6,7 @@
 >
 > **Graphics policy:** this port uses native low-level GPU APIs only. Nintendo Switch 1 uses **Deko3D**; Nintendo Switch 2 uses **Drako3D**. OpenGL, OpenGL ES, Vulkan and Mesa are not part of the Metrolist NX rendering path.
 
-See [the Switch port architecture](docs/SWITCH_PORT.md), [graphics backend decisions](docs/SWITCH_GRAPHICS.md), and the [native build instructions](switch/README.md).
+See [the Switch port architecture](docs/SWITCH_PORT.md), [graphics backend decisions](docs/SWITCH_GRAPHICS.md), [Android tablet UI parity specification](docs/SWITCH_UI_PARITY.md), [development log](docs/DEVELOPMENT_LOG.md), and [native build instructions](switch/README.md).
 
 ---
 
