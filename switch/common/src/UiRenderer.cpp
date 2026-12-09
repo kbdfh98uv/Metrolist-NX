@@ -194,6 +194,12 @@ bool UiRenderer::flush(DkCmdBuf commandBuffer, std::uint32_t imageSlot) noexcept
     dkMultisampleStateDefaults(&multisample);
     dkCmdBufBindMultisampleState(commandBuffer, &multisample);
 
+    DkDepthStencilState depthStencil{};
+    dkDepthStencilStateDefaults(&depthStencil);
+    depthStencil.depthTestEnable = false;
+    depthStencil.depthWriteEnable = false;
+    dkCmdBufBindDepthStencilState(commandBuffer, &depthStencil);
+
     DkColorState colorState{};
     dkColorStateDefaults(&colorState);
     dkColorStateSetBlendEnable(&colorState, 0, true);
