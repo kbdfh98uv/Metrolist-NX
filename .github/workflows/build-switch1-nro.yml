@@ -29,6 +29,10 @@ jobs:
         run: |
           set -euxo pipefail
           echo "DEVKITPRO=${DEVKITPRO:-unset}"
+          test -n "${DEVKITPRO:-}"
+          export DEVKITA64="${DEVKITPRO}/devkitA64"
+          export PATH="${DEVKITA64}/bin:${DEVKITPRO}/tools/bin:${PATH}"
+          echo "DEVKITA64=${DEVKITA64}"
           command -v aarch64-none-elf-g++
           command -v make
           command -v uam
