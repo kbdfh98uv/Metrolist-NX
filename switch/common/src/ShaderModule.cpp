@@ -69,12 +69,18 @@ bool loadShaderModule(
     DkshHeader header{};
     std::memcpy(&header, bytes.data(), sizeof(header));
 
+    const std::uint64_t programTableEnd =
+        static_cast<std::uint64_t>(header.programsOffset) +
+        static_cast<std::uint64_t>(header.programCount) * 64U;
+
     if (header.magic != DkshMagic ||
         header.headerSize < sizeof(DkshHeader) ||
         header.headerSize > header.controlSize ||
         header.controlSize == 0 ||
         header.codeSize == 0 ||
         header.programCount == 0 ||
+        header.programsOffset < header.headerSize ||
+        programTableEnd > header.controlSize ||
         (header.controlSize % DK_SHADER_CODE_ALIGNMENT) != 0 ||
         (header.codeSize % DK_SHADER_CODE_ALIGNMENT) != 0) {
         std::fprintf(stderr, "[Metrolist NX] Invalid DKSH header: %s\n", romfsPath);
