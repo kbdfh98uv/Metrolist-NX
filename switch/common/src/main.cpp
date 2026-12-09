@@ -157,16 +157,10 @@ int main(int argc, char* argv[]) {
             padUpdate(&pad);
             if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
         }
-        romfsExit();
-        while (appletMainLoop()) {
-            padUpdate(&pad);
-            if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
-        }
         consoleExit(nullptr);
         romfsExit();
         return 1;
     }
-    consoleExit(nullptr);
 
     static CoverPixels coverPixels{};
     buildDemoCover(coverPixels);
