@@ -122,7 +122,8 @@ The first native rendering foundation has been added:
 - [x] GPU debug callback and deterministic teardown
 - [x] README, graphics, development-log and Android UI parity documentation
 - [x] Initial GLSL UI shader sources and architecture-specific UAM/UAM2 compile script
-- [ ] Runtime DKSH loading and 2D UI renderer
+- [x] Runtime DKSH loading, header validation and stage validation from RomFS
+- [ ] Shader binding, draw pipeline and 2D UI renderer
 - [x] Native responsive layout model for Android tablet breakpoints and landscape player geometry
 - [ ] Native Android tablet screen renderer and screen-by-screen UI port
 - [ ] Native InnerTube/session/network implementation
@@ -130,7 +131,7 @@ The first native rendering foundation has been added:
 - [ ] Persistent database and cache
 - [ ] Full feature parity and real-hardware validation
 
-The checked items above are implementation work in the repository. The shader sources and compile script exist, but the generated DKSH files have not been built here and the runtime does not load them yet. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
+The checked items above are implementation work in the repository. The shader sources, compile script, per-target RomFS packaging and runtime DKSH loader exist. The generated DKSH files have not been built here, so the loader has not been exercised with compiler output or on hardware. The frame loop still clears/presents without binding these shaders or drawing UI. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
 
 ## Feature-parity requirements
 
