@@ -77,7 +77,7 @@ sh switch/scripts/compile_shaders.sh switch1
 sh switch/scripts/compile_shaders.sh switch2
 ```
 
-The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. The target Makefiles copy the correct `.dksh` files into their own `romfs/shaders/` directory and add that RomFS to the NRO. Do not share DKSH binaries between Maxwell and Ampere. The native runtime now loads and validates the three modules from RomFS. The initial `UiRenderer` binds the vertex and solid-fragment modules and draws batched solid-color rectangles with alpha blending; it uses three per-swapchain vertex buffers to avoid CPU/GPU overlap. The application entry point does not yet submit any Metrolist screen components, and texture/font rendering remains pending.
+The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. The target Makefiles copy the correct `.dksh` files into their own `romfs/shaders/` directory and add that RomFS to the NRO. Do not share DKSH binaries between Maxwell and Ampere. The native runtime loads and validates the three modules from RomFS. The shared renderer uses three per-swapchain vertex buffers, a 1024×1024 RGBA8 texture atlas, image/sampler descriptors, a public-domain 8×8 ASCII font, and batched image/text/solid-color quads. Reusable visual components include cards, labels, buttons, images and track rows.
 
 ## Build both targets
 
@@ -110,11 +110,11 @@ These are layout-math tests, not a substitute for rendering and hardware validat
 - `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path. It also loads the target's three DKSH modules from RomFS and integrates `UiRenderer`.
 - `common/src/main.cpp` owns the Horizon applet/controller lifecycle and drives native frame presentation.
 
-This is the first native rendering foundation, not a claim of Android parity. It compiles/packages target-specific shaders and loads/validates them at startup. The renderer can bind shaders and draw solid-color quads, but the application does not yet compose Android tablet pages or draw textures/text. It also does not yet access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
+The renderer bring-up app now composes a local demo Home screen to exercise text, images and reusable components. The generated cover art and track names are test content. This is not Android visual parity: the image API still expects decoded RGBA8 pixels, text is limited to basic ASCII, and the visual buttons are not interactive. The app does not yet access YouTube Music, persist a library, authenticate users or play audio.
 
 ## Build verification
 
-The repository branch is not currently being built on a machine with the required devkitPro, libnx/libounce, Deko3D/Drako3D and host shader tools. The commands above document the intended build; they have not been verified in this environment. A successful CI build and real-hardware test are still release gates.
+GitHub Actions successfully built and packaged the Switch 1 NRO for renderer commit `fc04ebf9804abb8634c699526a4db8d001618888`. The run compiled the three UAM shaders, linked the ELF and produced a non-empty 772 KiB NRO artifact. This confirms the Switch 1 cross-build, not runtime behavior. The Switch 2 cross-build and physical-console execution on either target remain unverified.
 
 
 ### Touch input coordinate layer
