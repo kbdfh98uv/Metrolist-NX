@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <memory>
 
 #include <metrolist/AndroidTabletLayout.hpp>
 #include <metrolist/gpu_api.hpp>
@@ -10,6 +12,7 @@ namespace metrolist {
 class UiRenderer final {
 public:
     static constexpr std::uint32_t MaxQuads = 4096;
+    static constexpr std::uint32_t SwapchainBufferCount = 3;
 
     UiRenderer() = default;
     ~UiRenderer();
@@ -38,7 +41,9 @@ public:
         float alpha = 1.0f
     ) noexcept;
 
-    bool flush(DkCmdBuf commandBuffer) noexcept;
+    // Uses the GPU buffer belonging to the just-acquired swapchain image.
+    // This prevents CPU writes from racing the GPU's previous frame.
+    bool flush(DkCmdBuf commandBuffer, std::uint32_t imageSlot) noexcept;
 
     std::uint32_t queuedQuadCount() const noexcept { return vertexCount_ / 6U; }
 
@@ -55,8 +60,8 @@ private:
     };
 
     static constexpr std::uint32_t VertexCountPerQuad = 6;
-    static constexpr std::uint32_t VertexMemorySize =
-        MaxQuads * VertexCountPerQuad * sizeof(Vertex);
+    static constexpr std::uint32_t MaxVertices = MaxQuads * VertexCountPerQuad;
+    static constexpr std::uint32_t VertexMemorySize = MaxVertices * sizeof(Vertex);
 
     void appendVertex(
         float x,
@@ -70,10 +75,15 @@ private:
     ) noexcept;
 
     DkDevice device_ = nullptr;
-    const DkShader* vertexShader_ = nullptr;
-    const DkShader* fragmentShader_ = nullptr;
-    DkMemBlock vertexMemory_ = nullptr;
-    Vertex* vertices_ = nullptr;
+    DkShader vertexShader_{};
+    DkShader fragmentShader_{};
+
+    // CPU staging is never consumed by the GPU. Each acquired swapchain slot
+    // receives its own GPU-visible copy before the corresponding draw.
+    std::unique_ptr<Vertex[]> staging_;
+    std::array<DkMemBlock, SwapchainBufferCount> vertexMemory_{};
+    std::array<Vertex*, SwapchainBufferCount> gpuVertices_{};
+
     std::uint32_t vertexCount_ = 0;
     ui::DisplayViewport viewport_{};
 };
