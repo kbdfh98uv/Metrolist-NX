@@ -24,10 +24,18 @@ CFLAGS      := -g -Wall -Werror -O2 -ffunction-sections -fdata-sections $(ARCH) 
 CXXFLAGS    := $(CFLAGS) -std=gnu++17 -fno-rtti -fno-exceptions
 ASFLAGS     := -g $(ARCH)
 LDFLAGS     := -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH)
+
+include $(DEVKITPRO)/libnx/switch_rules
+
+# switch_rules defines PORTLIBS and LIBNX; do not evaluate these before it.
 LIBDIRS     := $(PORTLIBS) $(LIBNX)
 LIBS        := -ldeko3d -lnx
 
-include $(DEVKITPRO)/libnx/switch_rules
+# INCLUDE is exported by the outer make and inherited by the recursive make.
+# Keep these additions outside the outer/inner conditional: the inner make
+# re-reads this file with BUILD=build and must also append its include paths.
+CFLAGS   += $(INCLUDE) -D__SWITCH__
+CXXFLAGS += $(INCLUDE) -D__SWITCH__
 
 # The outer invocation prepares shaders and enters the recursive devkitPro
 # build. The inner invocation compiles and links the actual NRO.
@@ -58,9 +66,6 @@ export INCLUDE    := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
                      $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
                      -I$(CURDIR)/$(BUILD)
 export LIBPATHS   := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
-
-CFLAGS   += $(INCLUDE) -D__SWITCH__
-CXXFLAGS += $(INCLUDE) -D__SWITCH__
 
 # Keep RomFS absolute because the recursive make runs from build/.
 export NROFLAGS += --romfsdir=$(TOPDIR)/romfs
