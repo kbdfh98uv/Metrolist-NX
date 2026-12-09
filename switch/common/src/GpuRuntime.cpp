@@ -182,7 +182,7 @@ bool GpuRuntime::initializeShaders() noexcept {
     return uiRenderer_.initialize(
         device_,
         &shaders_[0].shader,
-        &shaders_[2].shader
+        &shaders_[1].shader
     );
 }
 
