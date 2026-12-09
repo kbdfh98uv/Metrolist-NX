@@ -96,7 +96,8 @@ The clear color is a renderer bring-up operation. It is not the final Metrolist 
 
 ### Verification
 
-- The GitHub Actions run [#32](https://github.com/kbdfh98uv/Metrolist-NX/actions/runs/48206558039) completed successfully. It ran the host-side adaptive-layout tests and checked the shader script with `sh -n`.
+- The GitHub Actions run [#42](https://github.com/kbdfh98uv/Metrolist-NX/actions/runs/48206936910) completed successfully. It ran the host-side adaptive-layout tests and checked the shader script with `sh -n`.
+- The host C++ API syntax check was repeated after adding explicit 2D depth-state binding; Deko3D and Drako3D headers both passed.
 - A host C++17 API syntax check for the Dk vertex, blend, viewport/scissor and draw command calls passed against the supplied Deko3D and Drako3D public headers.
 - No devkitPro/Ounce cross-build or physical-console execution has been performed. The shader binaries have not yet been generated with UAM/UAM2, and the main application does not yet enqueue the real Metrolist page components.
 
