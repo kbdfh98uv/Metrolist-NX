@@ -105,3 +105,6 @@ switch/**/*.elf
 switch/**/*.nacp
 switch/**/*.map
 switch/**/*.d
+
+switch/switch1/romfs/shaders/
+switch/switch2/romfs/shaders/
