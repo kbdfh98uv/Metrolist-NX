@@ -148,11 +148,11 @@ int main(int argc, char* argv[]) {
         // The previous path returned immediately and hid all stderr diagnostics.
         consoleInit(nullptr);
         consoleClear();
-        std::printf("METROLIST NX - GRAPHICS INIT FAILED\\n\\n");
-        std::printf("Deko3D could not initialize.\\n");
-        std::printf("The app is being kept open so this is not\\n");
-        std::printf("mistaken for an unexplained crash.\\n\\n");
-        std::printf("Press + to exit.\\n");
+        std::printf("METROLIST NX - GRAPHICS INIT FAILED\n\n");
+        std::printf("Deko3D could not initialize.\n");
+        std::printf("The app is being kept open so this is not\n");
+        std::printf("mistaken for an unexplained crash.\n\n");
+        std::printf("Press + to exit.\n");
         while (appletMainLoop()) {
             padUpdate(&pad);
             if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) break;
