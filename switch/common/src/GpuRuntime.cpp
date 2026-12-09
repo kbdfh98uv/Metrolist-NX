@@ -48,12 +48,12 @@ bool GpuRuntime::initializeDevice() noexcept {
     dkDeviceMakerDefaults(&deviceMaker);
     deviceMaker.cbDebug = &GpuRuntime::onGpuDebugMessage;
 
-    // Compose's coordinate system is top-left based. Keep the native
-    // renderer's viewport convention aligned with the Android UI.
+    // The devkitPro Switch image currently ships Deko3D 0.5.x, which does
+    // not expose YAxisPointsDown. With OriginUpperLeft, clip-space Y remains
+    // upward; UiRenderer performs the logical top-left to clip-space flip.
     deviceMaker.flags =
         DkDeviceFlags_DepthZeroToOne |
-        DkDeviceFlags_OriginUpperLeft |
-        DkDeviceFlags_YAxisPointsDown;
+        DkDeviceFlags_OriginUpperLeft;
 
     device_ = dkDeviceCreate(&deviceMaker);
     if (device_ == nullptr) {
