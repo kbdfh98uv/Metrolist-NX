@@ -28,6 +28,14 @@ public:
 
     void shutdown() noexcept;
 
+    bool isReady() const noexcept {
+        return device_ != nullptr &&
+            staging_ != nullptr &&
+            vertexMemory_[0] != nullptr &&
+            vertexMemory_[1] != nullptr &&
+            vertexMemory_[2] != nullptr;
+    }
+
     void beginFrame(const ui::DisplayViewport& viewport) noexcept;
 
     bool drawSolidRectDp(
