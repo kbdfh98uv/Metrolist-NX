@@ -27,6 +27,9 @@ int main() {
     const auto forcedBar = calculateAdaptiveLayout(1280.0f, 720.0f, true, false);
     assert(forcedBar.navigationSuiteType == NavigationSuiteType::NavigationBar);
 
+    const auto compactFullBar = calculateAdaptiveLayout(390.0f, 844.0f, false, false);
+    assert(compactFullBar.navigationSuiteType == NavigationSuiteType::NavigationBar);
+
     const auto viewport = makeDisplayViewport(1920, 1080, 1280.0f, 720.0f);
     assert(near(viewport.scale, 1.5f));
     assert(near(viewport.offsetX, 0.0f));
