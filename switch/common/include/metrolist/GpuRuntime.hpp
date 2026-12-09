@@ -44,7 +44,7 @@ public:
             uiRenderer_.isReady();
     }
 
-    std::uint32_t width() const noexcept { return width_; }
+    UiRenderer& uiRenderer() noexcept { return uiRenderer_; }\n\n    std::uint32_t width() const noexcept { return width_; }
     std::uint32_t height() const noexcept { return height_; }
 
 private:
