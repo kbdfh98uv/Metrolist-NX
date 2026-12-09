@@ -5,6 +5,7 @@
 
 #include <metrolist/gpu_api.hpp>
 #include <metrolist/ShaderModule.hpp>
+#include <metrolist/UiRenderer.hpp>
 
 namespace metrolist {
 
@@ -19,6 +20,17 @@ public:
     GpuRuntime& operator=(const GpuRuntime&) = delete;
 
     bool initialize() noexcept;
+    void beginUiFrame() noexcept;
+    bool drawSolidRectDp(
+        float x,
+        float y,
+        float width,
+        float height,
+        float red,
+        float green,
+        float blue,
+        float alpha = 1.0f
+    ) noexcept;
     bool presentFrame() noexcept;
     void shutdown() noexcept;
 
@@ -61,6 +73,8 @@ private:
     std::array<DkCmdBuf, SwapchainImageCount> commandBuffers_{};
     std::array<DkMemBlock, SwapchainImageCount> commandMemory_{};
     std::array<ShaderModule, 3> shaders_{};
+    UiRenderer uiRenderer_{};
+    ui::DisplayViewport viewport_{};
 
     std::uint32_t width_ = 0;
     std::uint32_t height_ = 0;
