@@ -77,7 +77,7 @@ sh switch/scripts/compile_shaders.sh switch1
 sh switch/scripts/compile_shaders.sh switch2
 ```
 
-The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. Do not share DKSH binaries between Maxwell and Ampere. The current runtime has not yet loaded these shader modules; the pipeline and UI draw integration remain in progress.
+The outputs are written separately under `switch/generated/shaders/switch1/` and `switch/generated/shaders/switch2/`, with a SHA-256 manifest for each target. The target Makefiles copy the correct `.dksh` files into their own `romfs/shaders/` directory and add that RomFS to the NRO. Do not share DKSH binaries between Maxwell and Ampere. The native runtime now loads and validates the three modules from RomFS; it does not yet bind them or issue UI draw calls.
 
 ## Build both targets
 
@@ -107,10 +107,10 @@ These are layout-math tests, not a substitute for rendering and hardware validat
 
 - `common/include/metrolist/gpu_api.hpp` chooses the native Deko3D or Drako3D public header at compile time.
 - `common/include/metrolist/GpuRuntime.hpp` declares the shared GPU device/queue lifecycle.
-- `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path.
+- `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path. It also loads and validates the target's three DKSH modules from RomFS.
 - `common/src/main.cpp` owns the Horizon applet/controller lifecycle and drives native frame presentation.
 
-This is the first native rendering foundation, not a claim of Android parity. It now clears and presents a native Dk swapchain image, but it does not yet compile/load UI shaders, draw the Android tablet UI, access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
+This is the first native rendering foundation, not a claim of Android parity. It compiles/packages target-specific shaders and loads/validates them at startup, but the frame path still only clears and presents a native Dk swapchain image. It does not yet bind shaders, draw the Android tablet UI, access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
 
 ## Build verification
 
