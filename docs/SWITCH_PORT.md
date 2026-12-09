@@ -16,7 +16,7 @@ A feature is complete only when it has real data, persistent state where appropr
 
 Deko3D and Drako3D expose the same public graphics API naming convention (`Dk*` types and `dk*` functions). The Switch application can therefore share the GPU resource model, command recording abstractions and much of its renderer, while each target includes and links its own implementation.
 
-Drako3D is still a work in progress. Its current documentation states that S2 shaders need to be hand-assembled because the shader compiler is not yet available. Shader assets must therefore be produced offline and versioned with the application. Do not assume that the Drako3D backend is feature-complete merely because its public API resembles Deko3D.
+Drako3D is still a work in progress and does not bundle its own shader compiler. The separate UAM2 host tool can emit Drako3D-compatible DKSH shader binaries for Switch 2; Switch 1 uses UAM. Both tools run on the development PC, and their outputs must be kept in separate architecture-specific asset directories.
 
 ## Repository audit
 
@@ -44,7 +44,7 @@ Drako3D's own Makefile also has a Maxwell option, but Metrolist NX deliberately 
 
 ### Shader toolchain
 
-Deko3D uses offline shader/resource tools. Drako3D currently documents `drakodef` and `drakomme` (from drakotools) as build prerequisites and says Switch 2 shader code must currently be hand-assembled. The application must not compile shaders at runtime. All shader binaries, compiler/tool versions and source files used to generate them must be tracked reproducibly.
+Deko3D uses offline UAM shader compilation. Drako3D's library build uses `drakodef` and `drakomme` from drakotools; the separate UAM2 host compiler produces Switch 2 DKSH shaders. The application must not compile shaders at runtime. All shader binaries, compiler/tool versions and source files used to generate them must be tracked reproducibly.
 
 ## Native architecture
 
@@ -121,14 +121,15 @@ The first native rendering foundation has been added:
 - [x] Acquire, bind render target, clear, submit and present frame loop
 - [x] GPU debug callback and deterministic teardown
 - [x] README, graphics, development-log and Android UI parity documentation
-- [ ] Offline shader pipeline and 2D UI renderer
+- [x] Initial GLSL UI shader sources and architecture-specific UAM/UAM2 compile script
+- [ ] Runtime DKSH loading and 2D UI renderer
 - [ ] Android tablet layout port, screen by screen
 - [ ] Native InnerTube/session/network implementation
 - [ ] Native audio decoding and playback
 - [ ] Persistent database and cache
 - [ ] Full feature parity and real-hardware validation
 
-The checked items above are implementation work in the repository. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
+The checked items above are implementation work in the repository. The shader sources and compile script exist, but the generated DKSH files have not been built here and the runtime does not load them yet. The unchecked items are not implemented yet. The current frame is a simple background clear, not the Metrolist UI. This branch has not been built with the AArch64 devkitPro/Ounce toolchains or run on either console in this environment.
 
 ## Feature-parity requirements
 
