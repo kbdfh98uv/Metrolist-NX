@@ -14,7 +14,7 @@ See [the Switch port architecture](docs/SWITCH_PORT.md), [graphics backend decis
 
 The native branch currently contains a Deko3D/Drako3D device + swapchain frame path, target-specific UAM/UAM2 shader sources and RomFS packaging, DKSH module loading/validation, an Android tablet adaptive-layout model, and a native solid-rectangle batch renderer. Host-side layout tests are available with `make -C switch test-ui`.
 
-The renderer can bind its shaders and draw solid-color rectangles, but the application entry point does not yet compose Metrolist screens, so the visible frame remains the background clear. Textures, album artwork, fonts, YouTube Music networking, persistent library and native audio playback are still in development. No Switch NRO build or real-console validation is claimed yet.
+The renderer can bind its shaders and draw solid-color rectangles, but the application entry point does not yet compose Metrolist screens, so the visible frame remains the background clear. Textures, album artwork, fonts, YouTube Music networking, persistent library and native audio playback are still in development. [Host-side CI checks pass](https://github.com/kbdfh98uv/Metrolist-NX/actions/runs/48206936910); no Switch NRO build or real-console validation is claimed yet.
 
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
