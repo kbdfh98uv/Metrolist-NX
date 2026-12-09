@@ -41,6 +41,22 @@ int main() {
     assert(near(letterboxed.offsetY, 40.0f));
 
     const TabletPlayerTokens tokens{320.0f, 24.0f, 16.0f};
+    const auto touchViewport = makeDisplayViewport(1920, 1080, 1280.0f, 720.0f);
+    const auto centerTouch = mapTouchToLogicalDp(touchViewport, 960.0f, 540.0f);
+    assert(centerTouch.insideViewport);
+    assert(near(centerTouch.xDp, 640.0f));
+    assert(near(centerTouch.yDp, 360.0f));
+
+    const auto outsideTouch = mapTouchToLogicalDp(touchViewport, -1.0f, 540.0f);
+    assert(!outsideTouch.insideViewport);
+
+    const auto invalidTouch = mapTouchToLogicalDp(
+        makeDisplayViewport(0, 0, 1280.0f, 720.0f),
+        100.0f,
+        100.0f
+    );
+    assert(!invalidTouch.insideViewport);
+
     const auto player = calculateTabletPlayerLayout(1280.0f, 800.0f, true, tokens);
     assert(!player.compactHeight);
     assert(!player.compactWidth);
