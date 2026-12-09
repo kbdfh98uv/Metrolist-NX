@@ -13,7 +13,6 @@ BUILD       := build
 SOURCES     := ../common/src
 DATA        :=
 INCLUDES    := ../common/include
-ROMFS       := romfs
 
 APP_TITLE   := Metrolist NX
 APP_AUTHOR  := Metrolist NX contributors
@@ -35,6 +34,10 @@ LIBS        := -ldeko3d -lnx
 # recursive build directory. Keep UAM and DKSH outputs target-specific.
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 .PHONY: shader-assets clean-shader-assets
+
+# Export an absolute RomFS path once from the outer Make invocation. The
+# devkit rules recurse into build/, where ROMFS-relative paths would shift.
+export NROFLAGS += --romfsdir=$(TOPDIR)/romfs
 
 $(BUILD): shader-assets
 
