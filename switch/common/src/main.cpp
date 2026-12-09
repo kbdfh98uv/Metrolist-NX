@@ -18,14 +18,25 @@ int main(int argc, char* argv[]) {
     std::printf("Graphics backend: Deko3D\n");
 #endif
 
+    const u32 supportedStyles =
+        HidNpadStyleTag_NpadFullKey |
+        HidNpadStyleTag_NpadHandheld |
+        HidNpadStyleTag_NpadJoyDual |
+        HidNpadStyleTag_NpadJoyLeft |
+        HidNpadStyleTag_NpadJoyRight;
+    padConfigureInput(1, supportedStyles);
+
+    PadState pad{};
+    padInitializeDefault(&pad);
+
     metrolist::GpuRuntime gpu;
     if (!gpu.initialize()) {
         std::printf("\nGPU initialization failed. See the log output for details.\n");
         std::printf("Press PLUS to exit.\n");
 
         while (appletMainLoop()) {
-            hidScanInput();
-            if ((hidKeysDown(CONTROLLER_P1_AUTO) & KEY_PLUS) != 0) {
+            padUpdate(&pad);
+            if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) {
                 break;
             }
             consoleUpdate(nullptr);
@@ -43,8 +54,8 @@ int main(int argc, char* argv[]) {
     // swapchain, shader pipeline, and playback services are added in their
     // respective native modules; they are not simulated by this bootstrap.
     while (appletMainLoop()) {
-        hidScanInput();
-        if ((hidKeysDown(CONTROLLER_P1_AUTO) & KEY_PLUS) != 0) {
+        padUpdate(&pad);
+        if ((padGetButtonsDown(&pad) & HidNpadButton_Plus) != 0) {
             break;
         }
         consoleUpdate(nullptr);
