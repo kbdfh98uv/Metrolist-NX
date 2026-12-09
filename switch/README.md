@@ -50,7 +50,7 @@ Expected output:
 switch/switch2/MetrolistNX-Switch2.nro
 ```
 
-Drako3D is currently a work in progress. Its supplied README says the Switch 2 shader compiler is not yet available and current S2 shaders must be hand-assembled. The final UI renderer therefore needs a tracked offline shader build pipeline. Do not assume that installing Drako3D alone completes the renderer.
+Drako3D is currently a work in progress and does not bundle its own shader compiler. Switch 2 shaders are compiled on the development PC with the separate UAM2 host tool, which generates Drako3D-compatible DKSH files for the Ampere target. Switch 1 uses the separate UAM host tool. The application must keep those shader outputs in separate target-specific directories. Do not assume that installing Drako3D alone completes the renderer.
 
 ## Offline shader compilation
 
