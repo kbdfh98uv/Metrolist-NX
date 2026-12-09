@@ -272,8 +272,8 @@ bool GpuRuntime::presentFrame() noexcept {
 
     dkCmdBufBindRenderTargets(commandBuffer, colorTargets, 1, nullptr);
 
-    // Temporary background clear, used to exercise the native render +
-    // present path. The final UI renderer replaces this with draw batches.
+    // Clear the frame first, then let the native UI batch renderer overlay
+    // the current frame's Android-tablet layout commands.
     dkCmdBufClearColorFloat(
         commandBuffer,
         0,
