@@ -1,0 +1,52 @@
+name: Build Nintendo Switch 1 NRO
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - switch-native-port
+    paths:
+      - "switch/**"
+      - ".github/workflows/build-switch1-nro.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-switch1:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect toolchain
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "DEVKITPRO=${DEVKITPRO:-unset}"
+          command -v aarch64-none-elf-g++
+          command -v make
+          command -v uam
+          test -f "$DEVKITPRO/libnx/switch_rules"
+          test -f "$DEVKITPRO/libnx/include/switch.h"
+
+      - name: Build Switch 1 NRO
+        shell: bash
+        run: |
+          set -euxo pipefail
+          make -C switch/switch1 clean
+          make -C switch/switch1
+          test -s switch/switch1/MetrolistNX-Switch1.nro
+
+      - name: Upload NRO
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetrolistNX-Switch1-NRO
+          path: switch/switch1/MetrolistNX-Switch1.nro
+          if-no-files-found: error
+          retention-days: 14
