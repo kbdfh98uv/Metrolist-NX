@@ -68,10 +68,10 @@ make -C switch clean
 
 - `common/include/metrolist/gpu_api.hpp` chooses the native Deko3D or Drako3D public header at compile time.
 - `common/include/metrolist/GpuRuntime.hpp` declares the shared GPU device/queue lifecycle.
-- `common/src/GpuRuntime.cpp` creates and destroys a Dk device and graphics queue.
-- `common/src/main.cpp` owns the Horizon applet lifecycle and currently serves as the native GPU bring-up entry point.
+- `common/src/GpuRuntime.cpp` creates and destroys a Dk device, graphics queue, three-image NWindow swapchain, per-image command buffers and the native frame/present path.
+- `common/src/main.cpp` owns the Horizon applet/controller lifecycle and drives native frame presentation.
 
-This is the first compiled application foundation, not a claim of Android parity. The current code does not yet create a swapchain, compile/load UI shaders, present rendered frames, implement the Android tablet UI, access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
+This is the first native rendering foundation, not a claim of Android parity. It now clears and presents a native Dk swapchain image, but it does not yet compile/load UI shaders, draw the Android tablet UI, access YouTube Music, persist a library, or play audio. Those modules must be implemented and tested before a feature-complete release can be claimed.
 
 ## Build verification
 
