@@ -40,7 +40,8 @@ public:
             swapchain_ != nullptr &&
             shaders_[0].isLoaded() &&
             shaders_[1].isLoaded() &&
-            shaders_[2].isLoaded();
+            shaders_[2].isLoaded() &&
+            uiRenderer_.isReady();
     }
 
     std::uint32_t width() const noexcept { return width_; }
