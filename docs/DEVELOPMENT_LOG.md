@@ -1,0 +1,57 @@
+# Metrolist NX development log
+
+## 2026-12-08 — Native Switch rendering foundation
+
+### Graphics target
+
+- Confirmed the supplied `deko3d-master.zip` public header/API and selected Deko3D for Switch 1.
+- Confirmed the supplied `drako3d-master.zip` public header/API and selected Drako3D for Switch 2.
+- Kept one compile-time-selected `Dk*` code path. No OpenGL, OpenGL ES, Vulkan, Mesa or GL-backed SDL renderer is used.
+- Confirmed from the SDK sources that both APIs expose matching swapchain, render-target, image-layout, command-buffer and present function names.
+- Confirmed from the supplied Drako3D README that the library is work in progress, its shader compiler is not included/ready yet, and the current Switch 2 shader workflow requires offline tool support / manually assembled S2 shaders.
+
+### Code committed
+
+- `switch/Makefile`: unified target entry point.
+- `switch/switch1/Makefile`: libnx + Deko3D native build target.
+- `switch/switch2/Makefile`: libounce + Drako3D native build target.
+- `switch/common/include/metrolist/gpu_api.hpp`: compile-time API header selection.
+- `switch/common/include/metrolist/GpuRuntime.hpp` and `switch/common/src/GpuRuntime.cpp`: shared GPU/device/queue/swapchain/frame presentation runtime.
+- `switch/common/src/main.cpp`: native Horizon input and presentation loop.
+- `switch/README.md`: setup/build instructions and explicit limitations.
+- `docs/SWITCH_PORT.md`: product requirements and overall architecture.
+- `docs/SWITCH_GRAPHICS.md`: graphics API and shader workflow decision.
+- `docs/SWITCH_UI_PARITY.md`: source-derived Android UI and route parity specification.
+- Root `README.md` and `.gitignore` updated for the Switch port.
+
+### Rendering path now present in source
+
+1. Create a Dk device with upper-left / top-left coordinate conventions.
+2. Create a graphics queue.
+3. Query the default `NWindow` dimensions.
+4. Allocate three RGBA8 renderable/presentable Dk images and their image memory.
+5. Create a native swapchain on the default NWindow and set swap interval 1.
+6. Create one command buffer and command-memory allocation per swapchain image.
+7. Acquire a free swapchain image, bind its color render target, clear the target, submit the command list and present it.
+8. Wait for queue idle and release command buffers, swapchain buffers, memory, queue and device in shutdown order.
+
+The clear color is a renderer bring-up operation. It is not the final Metrolist screen and must be replaced by the UI draw pipeline.
+
+### Verification performed
+
+- Inspected the exact Deko3D and Drako3D public headers and source files supplied by the user.
+- Ran host C++ syntax checks for the shared API calls against each supplied graphics header: Deko3D passed; Drako3D passed.
+- This API-header test is not a devkitPro cross-build. It does not validate the complete source against the platform toolchain.
+- No `.nro` was produced and no real console was available for a runtime test.
+
+### Remaining implementation
+
+- [ ] Run both Makefiles in the actual devkitPro / Ounce devkit toolchain.
+- [ ] Create offline shader compilation and asset validation pipeline for Maxwell and Ampere.
+- [ ] Add textured 2D quads, clipping, alpha blending, rounded shapes and text rendering.
+- [ ] Port Android tablet design tokens, navigation rail, Home/Search/Library and route transitions.
+- [ ] Port the full tablet player, artwork cache, lyrics and queue.
+- [ ] Port API/session/authentication, database, settings and backup.
+- [ ] Implement native audio decoding, streaming, buffering, seeking and playback.
+- [ ] Implement controller/touch focus parity and suspend/resume behavior.
+- [ ] Run visual and functional acceptance on Switch 1 and Switch 2 hardware.
