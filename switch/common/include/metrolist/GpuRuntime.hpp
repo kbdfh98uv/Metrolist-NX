@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include <metrolist/gpu_api.hpp>
+#include <metrolist/ShaderModule.hpp>
 
 namespace metrolist {
 
@@ -22,7 +23,12 @@ public:
     void shutdown() noexcept;
 
     bool isReady() const noexcept {
-        return device_ != nullptr && queue_ != nullptr && swapchain_ != nullptr;
+        return device_ != nullptr &&
+            queue_ != nullptr &&
+            swapchain_ != nullptr &&
+            shaders_[0].isLoaded() &&
+            shaders_[1].isLoaded() &&
+            shaders_[2].isLoaded();
     }
 
     std::uint32_t width() const noexcept { return width_; }
@@ -32,8 +38,10 @@ private:
     bool initializeDevice() noexcept;
     bool initializeSwapchain() noexcept;
     bool initializeCommandBuffers() noexcept;
+    bool initializeShaders() noexcept;
     void releaseSwapchain() noexcept;
     void releaseCommandBuffers() noexcept;
+    void releaseShaders() noexcept;
 
     static void onGpuDebugMessage(
         void* userData,
@@ -52,6 +60,7 @@ private:
 
     std::array<DkCmdBuf, SwapchainImageCount> commandBuffers_{};
     std::array<DkMemBlock, SwapchainImageCount> commandMemory_{};
+    std::array<ShaderModule, 3> shaders_{};
 
     std::uint32_t width_ = 0;
     std::uint32_t height_ = 0;
