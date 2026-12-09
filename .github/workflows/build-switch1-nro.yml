@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkita64:latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -38,21 +38,39 @@ jobs:
           command -v uam
           test -f "$DEVKITPRO/libnx/switch_rules"
           test -f "$DEVKITPRO/libnx/include/switch.h"
+          test -f "$DEVKITPRO/libnx/lib/libdeko3d.a"
+          test -f "$DEVKITPRO/libnx/lib/libdeko3dd.a"
 
-      - name: Build Switch 1 NRO
+      - name: Build release NRO
         shell: bash
         run: |
           set -euxo pipefail
           make -C switch/switch1 clean
           make -C switch/switch1 all
-          echo "Checking generated NRO:"
-          ls -lah switch/switch1/MetrolistNX-Switch1.nro
           test -s switch/switch1/MetrolistNX-Switch1.nro
+          ls -lah switch/switch1/MetrolistNX-Switch1.nro
 
-      - name: Upload NRO
+      - name: Upload release NRO
         uses: actions/upload-artifact@v4
         with:
-          name: MetrolistNX-Switch1-NRO
+          name: MetrolistNX-Switch1-Release
+          path: switch/switch1/MetrolistNX-Switch1.nro
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build Deko3D diagnostic NRO
+        shell: bash
+        run: |
+          set -euxo pipefail
+          make -C switch/switch1 clean
+          make -C switch/switch1 DEKO3D_DEBUG=1 all
+          test -s switch/switch1/MetrolistNX-Switch1.nro
+          ls -lah switch/switch1/MetrolistNX-Switch1.nro
+
+      - name: Upload diagnostic NRO
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetrolistNX-Switch1-Deko3D-Debug
           path: switch/switch1/MetrolistNX-Switch1.nro
           if-no-files-found: error
           retention-days: 14
