@@ -10,6 +10,12 @@ See [the Switch port architecture](docs/SWITCH_PORT.md), [graphics backend decis
 
 ---
 
+## Native Switch implementation
+
+The native branch currently contains a Deko3D/Drako3D device + swapchain frame path, target-specific UAM/UAM2 shader sources and compile tooling, and the first Android tablet adaptive-layout model. Host-side layout tests are available with `make -C switch test-ui`.
+
+The feature-complete Android tablet UI, runtime shader loading, YouTube Music networking, persistent library and native audio playback are still in development. No Switch NRO build or real-console validation is claimed yet.
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>
