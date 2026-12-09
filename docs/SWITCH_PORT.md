@@ -176,3 +176,17 @@ The shared renderer now has a first usable 2D composition layer on top of Deko3D
 This is a renderer bring-up screen, not Android UI parity. The demo artwork is generated locally and the displayed track names are sample data. The image API currently accepts decoded RGBA8 pixels; remote artwork fetching/decoding, font shaping beyond basic ASCII, per-widget clipping, scrolling, rounded corners, hit-testing, focus handling and page navigation remain outstanding. Buttons are visual components only and do not start playback. No audio, authentication or YouTube Music backend is connected.
 
 The native layout tests and the Switch 1 devkitA64 cross-build passed in GitHub Actions for this revision. The CI result is a build/package verification only; a successful build does not prove that the NRO has been executed on physical console hardware.
+
+
+## Native main navigation — 2026-12-08
+
+The Switch app entry point now has three separate native pages: Home, Search and Library. A shared scaffold keeps the navigation rail and bottom player strip consistent between pages. The current page is highlighted in the rail.
+
+Navigation is wired to:
+- Touchscreen taps on the left navigation rail, mapped from display pixels into the logical 1280×720 UI viewport.
+- Controller D-pad Left/Right to cycle through Home, Search and Library.
+- Plus to exit the app.
+
+The pages currently render local placeholder/sample content. Search has a search-field visual but no software keyboard or search-service request yet. Library lists demo collections and does not persist or sync saved items. The bottom player is only a visual placeholder. This is page navigation and renderer integration, not a connected music experience.
+
+The Switch 1 workflow must be run for this revision before claiming a successful cross-build. No Switch 2 build or physical-console test is confirmed by this change.
