@@ -60,5 +60,7 @@ The shared native source currently includes:
 
 - `GpuRuntime`: initializes a Dk device and graphics queue, with a debug callback and orderly teardown.
 - `gpu_api.hpp`: includes the correct target header based on the build definition.
+- Three RGBA8 images allocated as renderable/presentable Dk images and attached to the default NWindow through a Dk swapchain.
+- Three command buffers with per-swapchain-image command memory. The frame loop acquires an image, binds it as a render target, clears it, submits the command list and presents it.
 
-This is the base GPU resource lifecycle. It does **not** yet create a swapchain, compile shaders, issue draw calls, render the Android tablet UI, or present frames. Those are separate implementation milestones and must not be described as done until code and hardware tests exist.
+This validates the basic native frame/present path at source/API level. The current frame is only a solid background clear. It does **not** yet compile or load the UI shader set, draw textured quads, render text or artwork, implement the Android tablet UI, or access/play YouTube Music. Those remain separate implementation milestones and require full cross-build and hardware validation.
