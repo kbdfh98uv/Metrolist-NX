@@ -13,6 +13,7 @@ BUILD       := build
 SOURCES     := ../common/src
 DATA        :=
 INCLUDES    := ../common/include
+ROMFS       := romfs
 
 APP_TITLE   := Metrolist NX
 APP_AUTHOR  := Metrolist NX contributors
@@ -30,3 +31,21 @@ LDFLAGS     = -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdi
 
 LIBDIRS     := $(PORTLIBS) $(LIBNX)
 LIBS        := -ldrako3d -lnx
+
+# Shader assets are generated on the host before the Ounce devkit enters
+# its recursive build directory. Keep UAM2 and DKSH outputs target-specific.
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+.PHONY: shader-assets clean-shader-assets
+
+$(BUILD): shader-assets
+
+shader-assets:
+	sh "$(TOPDIR)/../scripts/compile_shaders.sh" switch2
+	mkdir -p "$(TOPDIR)/romfs/shaders"
+	cp "$(TOPDIR)/../generated/shaders/switch2/"*.dksh "$(TOPDIR)/romfs/shaders/"
+
+clean: clean-shader-assets
+
+clean-shader-assets:
+	rm -rf "$(TOPDIR)/romfs/shaders"
+endif
