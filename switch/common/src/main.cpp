@@ -39,6 +39,8 @@ int main(int argc, char* argv[]) {
             break;
         }
 
+        gpu.beginUiFrame();
+
         if (!gpu.presentFrame()) {
             std::fprintf(stderr, "[Metrolist NX] Frame presentation failed.\n");
             break;
